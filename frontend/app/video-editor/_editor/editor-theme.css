@@ -1,0 +1,261 @@
+/*
+ * Scoped theme for the video editor — "Studio Frame".
+ *
+ * Complete redesign: the editor lives inside a rounded app frame on a deep
+ * navy backdrop, with floating card panels and a full-width timeline card.
+ * Identity kept from the platform: ONLY the brand blues (#156D9E logo blue,
+ * #4BA6DC brand-400) and the logo. Everything under `.ve-scope`; nothing
+ * leaks into the platform theme.
+ *
+ * Tailwind maps `bg-background`, `text-muted-foreground`, etc. to these vars
+ * (see tailwind.config.ts).
+ */
+.ve-scope {
+  --radius: 0.75rem;
+
+  --background: #07090f; /* page behind the frame */
+  --background-subtle: #0a0e16; /* app frame surface */
+  --foreground: #f2f5fa;
+
+  --card: #10141d; /* floating panels / cards */
+  --card-foreground: #f2f5fa;
+  --popover: #0c1017;
+  --popover-foreground: #f2f5fa;
+
+  /* Brand blues — the only colors kept from the old identity */
+  --primary: #4ba6dc; /* brand-400 */
+  --primary-foreground: #04121c;
+  --primary-deep: #156d9e; /* logo blue — gradients/edges only */
+  --pill: #bfe1f4; /* pale-blue action pill (dark text on it) */
+  --accent-2: #156d9e; /* legacy alias some code may reference */
+
+  --secondary: #161d2a; /* inputs / chips */
+  --secondary-foreground: #e8eefb;
+  --muted: #161d2a;
+  --muted-foreground: #93a0b4;
+  --accent: #14202e; /* brand-tinted hover surface */
+  --accent-foreground: #cfe9fa;
+
+  --destructive: #ef4455;
+  --destructive-foreground: #ffffff;
+
+  --border: #1c2534;
+  --input: #1c2534;
+  --ring: #4ba6dc;
+
+  --chart-1: #4ba6dc;
+  --chart-2: #156d9e;
+  --chart-3: #7cc4ea;
+  --chart-4: #2c82b8;
+  --chart-5: #0f4f73;
+
+  --sidebar: #0a0e16;
+  --sidebar-foreground: #f2f5fa;
+  --sidebar-primary: #4ba6dc;
+  --sidebar-primary-foreground: #04121c;
+  --sidebar-accent: #14202e;
+  --sidebar-accent-foreground: #f2f5fa;
+  --sidebar-border: #1c2534;
+  --sidebar-ring: #4ba6dc;
+
+  color: var(--foreground);
+  /* Deep navy backdrop with one soft brand glow, top-right. */
+  background-color: var(--background);
+  background-image: radial-gradient(
+    900px 420px at 78% -8%,
+    rgba(75, 166, 220, 0.07),
+    transparent 60%
+  );
+}
+
+/* Default border colour (shadcn relies on a base layer for this) scoped to the
+   editor so its borders use the editor token, not the platform default. */
+.ve-scope *,
+.ve-scope ::before,
+.ve-scope ::after {
+  border-color: var(--border);
+}
+.ve-scope .border-border {
+  border-color: var(--border);
+}
+
+/* ── App frame — the rounded shell that wraps the whole editor ──────────── */
+.ve-scope .ve-frame {
+  background: var(--background-subtle);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+@media (max-width: 640px) {
+  .ve-scope .ve-frame {
+    border-radius: 0;
+    border: none;
+  }
+}
+
+/* ── Floating card panels (rail panel, scene, properties, timeline) ─────── */
+.ve-scope .ve-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+
+/* ── Pale-blue action pill (Export) — from inspiration shot 1 ───────────── */
+.ve-scope .ve-pill {
+  background: var(--pill);
+  color: #04121c;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.ve-scope .ve-pill:hover {
+  background: #d3ebf8;
+}
+
+/* ── Chips (format / quality presets) ───────────────────────────────────── */
+.ve-scope .ve-chip {
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 12px;
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+.ve-scope .ve-chip:hover {
+  color: var(--foreground);
+  border-color: rgba(75, 166, 220, 0.35);
+}
+.ve-scope .ve-chip-active {
+  background: rgba(75, 166, 220, 0.14);
+  border-color: rgba(75, 166, 220, 0.45);
+  color: var(--primary);
+}
+
+/* ── Glass surface — dialogs / progress modal ───────────────────────────── */
+.ve-scope .ve-glass {
+  background: rgba(12, 16, 23, 0.92);
+  backdrop-filter: blur(18px) saturate(1.15);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  border: 1px solid rgba(75, 166, 220, 0.14);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* ── Brand hairline + soft glow ─────────────────────────────────────────── */
+.ve-scope .ve-edge {
+  position: relative;
+}
+.ve-scope .ve-edge::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(75, 166, 220, 0.5) 35%,
+    rgba(21, 109, 158, 0.5) 65%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.ve-scope .ve-glow {
+  box-shadow: 0 0 22px rgba(75, 166, 220, 0.3);
+}
+/* Back-compat aliases (older chrome classes) */
+.ve-scope .ve-aurora-edge {
+  position: relative;
+}
+.ve-scope .ve-aurora-edge::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(75, 166, 220, 0.5) 35%,
+    rgba(21, 109, 158, 0.5) 65%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.ve-scope .ve-aurora-text {
+  background: linear-gradient(100deg, #4ba6dc 0%, #7cc4ea 60%, #156d9e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ve-scope .ve-aurora-fill {
+  background: linear-gradient(135deg, #4ba6dc, #156d9e);
+  color: #04121c;
+}
+
+/* ── Left rail buttons (icon + label) ───────────────────────────────────── */
+.ve-scope .ve-rail-btn {
+  width: 4rem;
+  height: 3.5rem;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+.ve-scope .ve-rail-btn:hover {
+  color: var(--foreground);
+  background: var(--accent);
+}
+.ve-scope .ve-rail-btn-active {
+  background: rgba(75, 166, 220, 0.14);
+  color: var(--primary);
+}
+.ve-scope .ve-rail-btn-active:hover {
+  color: var(--primary);
+  background: rgba(75, 166, 220, 0.18);
+}
+
+/* ── Slim scrollbars ────────────────────────────────────────────────────── */
+.ve-scope ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.ve-scope ::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ve-scope ::-webkit-scrollbar-thumb {
+  background: rgba(75, 166, 220, 0.18);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.ve-scope ::-webkit-scrollbar-thumb:hover {
+  background: rgba(75, 166, 220, 0.38);
+  background-clip: content-box;
+}
+
+/* ── Selection ──────────────────────────────────────────────────────────── */
+.ve-scope ::selection {
+  background: rgba(75, 166, 220, 0.35);
+  color: #ffffff;
+}

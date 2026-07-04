@@ -1,0 +1,43 @@
+# Local/runtime secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Dependencies and virtual environments
+node_modules/
+venv/
+.venv/
+
+# Build outputs and caches
+.next/
+dist/
+build/
+.dist/
+staticfiles/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.tsbuildinfo
+
+# Runtime uploads and generated media
+media/
+*.sqlite3
+db.sqlite3
+
+# Documentation and handover artifacts not used by the app
+documantation*/
+documentation*/
+docs/
+*.docx
+*.pdf
+screens/
+
+# Tooling artifacts
+testsprite_tests/tmp/
+.claude/
+
+# OS/editor noise
+.DS_Store
