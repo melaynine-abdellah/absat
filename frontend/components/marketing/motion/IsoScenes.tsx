@@ -6,7 +6,7 @@
  * they are painted far to near, filled with the page colour so nearer boxes hide what is behind.
  */
 
-type Box = { x: number; y: number; z: number; w: number; d: number; h: number; hot?: boolean; float?: boolean }
+export type Box = { x: number; y: number; z: number; w: number; d: number; h: number; hot?: boolean; float?: boolean }
 
 const C = Math.cos(Math.PI / 6)
 const S = 0.5
@@ -46,7 +46,7 @@ function frame(boxes: Box[]) {
   return `${x0 - pad} ${y0 - pad - 10} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2 + 10}`
 }
 
-function Scene({ boxes }: { boxes: Box[] }) {
+export function Scene({ boxes }: { boxes: Box[] }) {
   const view = frame(boxes)
   const sorted = [...boxes].sort((a, b) => a.x + a.w / 2 + a.y + a.d / 2 + a.z * 0.01 - (b.x + b.w / 2 + b.y + b.d / 2 + b.z * 0.01))
   return (
@@ -85,7 +85,43 @@ const dubbing: Box[] = [1, 2, 3, 4, 5.4].map((h, i) => ({ x: i * 2, y: 0, z: 0, 
 /** AI assistant: a block cut into slices, one lifted out in the accent. */
 const ai: Box[] = [0, 1, 2, 3, 4].map((i) => ({ x: 0, y: i * 1.15, z: i === 2 ? 2.8 : 0, w: 5, d: 0.95, h: 4.2, hot: i === 2, float: i === 2 }))
 
+/** One wide slab, its top edge in the accent: the contact card. */
+const envelope: Box[] = [
+  { x: 0, y: 0, z: 0, w: 7, d: 7, h: 2 },
+  { x: 0, y: 0, z: 2, w: 7, d: 7, h: 0.18, hot: true },
+]
+
+/** A cube standing on a plate: everything in one place. */
+const unified: Box[] = [
+  { x: 0, y: 0, z: 0, w: 8, d: 8, h: 0.25 },
+  { x: 2.4, y: 2.4, z: 0.25, w: 3.2, d: 3.2, h: 3.2, hot: true },
+]
+
+/** Two cubes side by side, one in the accent: separate tools. */
+const separate: Box[] = [
+  { x: 0, y: 0, z: 0, w: 3, d: 3, h: 3, hot: true },
+  { x: 3.6, y: -0.6, z: 0, w: 3, d: 3, h: 3 },
+]
+
+/** A wide board with a strip on it: the video studio's timeline. */
+const videoKit: Box[] = [
+  { x: 0, y: 0, z: 0, w: 9, d: 5, h: 0.3 },
+  { x: 0.8, y: 0.8, z: 0.3, w: 4.5, d: 1.1, h: 0.5, hot: true },
+  { x: 5.8, y: 0.8, z: 0.3, w: 2.4, d: 2.4, h: 1.6 },
+]
+
+/** A thin sheet with one edge in the accent: the photo studio's canvas. */
+const photoKit: Box[] = [
+  { x: 0, y: 0, z: 0, w: 8, d: 5.5, h: 0.35 },
+  { x: 0, y: 5.5, z: 0, w: 8, d: 0.5, h: 0.6, hot: true },
+]
+
 export const ISO_SCENES = {
+  envelope: () => <Scene boxes={envelope} />,
+  unified: () => <Scene boxes={unified} />,
+  separate: () => <Scene boxes={separate} />,
+  videoKit: () => <Scene boxes={videoKit} />,
+  photoKit: () => <Scene boxes={photoKit} />,
   templates: () => <Scene boxes={templates} />,
   media: () => <Scene boxes={media} />,
   transcription: () => <Scene boxes={transcription} />,

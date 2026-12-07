@@ -1953,3 +1953,11 @@ html.lang-ar .noir-serif { font-family: inherit; font-style: normal; color: var(
 .tpl-card:hover .tpl-gray { filter: grayscale(0); }
 .foot-link { color: var(--text-primary); transition: color .2s; }
 .foot-link:hover { color: var(--accent); }
+
+/* ─── Sharp corners everywhere (user: no rounded edges) ─────────────────────
+   One rule instead of touching every rounded-* class and inline radius. Only
+   things that must stay circles to read right opt out: spinners and the
+   blurred aurora blobs. */
+*, *::before, *::after { border-radius: 0 !important; }
+.animate-spin, .keep-round,
+.ambient-backdrop::before, .ambient-backdrop::after { border-radius: 9999px !important; }

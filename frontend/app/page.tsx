@@ -11,6 +11,7 @@ import { Comparison } from '@/components/marketing/Comparison'
 import { Testimonials } from '@/components/marketing/Testimonials'
 import { Pricing } from '@/components/marketing/Pricing'
 import { FAQ } from '@/components/marketing/FAQ'
+import { Contact } from '@/components/marketing/Contact'
 import { CTABand } from '@/components/marketing/CTABand'
 import { LandingFooter } from '@/components/marketing/LandingFooter'
 import { ScrollReveal } from '@/components/marketing/ScrollReveal'
@@ -34,15 +35,12 @@ export default function HomePage() {
         </ScrollReveal>
         <Templates />
         <Showcase />
-        <ScrollReveal>
-          <Comparison />
-        </ScrollReveal>
+        <Comparison />
         <ScrollReveal>
           <Testimonials />
         </ScrollReveal>
-        <ScrollReveal>
-          <FAQ />
-        </ScrollReveal>
+        <FAQ />
+        <Contact />
         <CTABand />
       </main>
       <LandingFooter />
