@@ -16,7 +16,7 @@ checkout filmcraft https://github.com/storytold/filmcraft.git "$(cat "$here/film
 checkout photocraft https://github.com/storytold/photocraft.git "$(cat "$here/photocraft.rev")"
 
 (cd "$src/filmcraft" && cargo xtask web)
-(cd "$src/photocraft/apps/photocraft-web" && trunk build --release)
+(cd "$src/photocraft/apps/photocraft-web" && trunk build --release)  
 
 out="$repo/frontend/public/crafts"
 rm -rf "$out/filmcraft" "$out/photocraft"
