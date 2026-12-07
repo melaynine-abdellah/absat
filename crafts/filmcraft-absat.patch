@@ -1,3 +1,153 @@
+diff --git a/Cargo.lock b/Cargo.lock
+index b49ff8d..7bb91f2 100644
+--- a/Cargo.lock
++++ b/Cargo.lock
+@@ -2627,7 +2627,6 @@ dependencies = [
+ [[package]]
+ name = "ecolor"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "bytemuck",
+  "emath",
+@@ -2660,7 +2659,6 @@ dependencies = [
+ [[package]]
+ name = "eframe"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "ahash",
+  "bytemuck",
+@@ -2695,7 +2693,6 @@ dependencies = [
+ [[package]]
+ name = "egui"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "accesskit",
+  "ahash",
+@@ -2714,7 +2711,6 @@ dependencies = [
+ [[package]]
+ name = "egui-wgpu"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "ahash",
+  "bytemuck",
+@@ -2733,7 +2729,6 @@ dependencies = [
+ [[package]]
+ name = "egui-winit"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "accesskit_winit",
+  "arboard",
+@@ -2758,7 +2753,6 @@ dependencies = [
+ [[package]]
+ name = "egui_extras"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "ahash",
+  "egui",
+@@ -2771,7 +2765,6 @@ dependencies = [
+ [[package]]
+ name = "egui_glow"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "bytemuck",
+  "egui",
+@@ -2784,7 +2777,6 @@ dependencies = [
+ [[package]]
+ name = "egui_kittest"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "eframe",
+  "egui",
+@@ -2828,7 +2820,6 @@ dependencies = [
+ [[package]]
+ name = "emath"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "bytemuck",
+ ]
+@@ -2921,7 +2912,6 @@ dependencies = [
+ [[package]]
+ name = "epaint"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "ahash",
+  "bytemuck",
+@@ -2947,7 +2937,6 @@ dependencies = [
+ [[package]]
+ name = "epaint_default_fonts"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ dependencies = [
+  "brotli",
+  "brotli-decompressor",
+@@ -10668,14 +10657,11 @@ dependencies = [
+ [[patch.unused]]
+ name = "egui_demo_lib"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ 
+ [[patch.unused]]
+ name = "egui_inspection"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+ 
+ [[patch.unused]]
+ name = "egui_system_font_provider"
+ version = "0.37.0"
+-source = "git+https://github.com/storytold/egui.git?rev=399fc6e0ea65059e37de680f11ebbd177bf7d4ff#399fc6e0ea65059e37de680f11ebbd177bf7d4ff"
+diff --git a/Cargo.toml b/Cargo.toml
+index 04f8dea..e51905f 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -160,22 +160,23 @@ opt-level = 3
+ lto = "thin"
+ codegen-units = 1
+ 
+-# Keep the complete egui family and native event bridge on reviewed fork commits.
++# Absat: the egui family from a local copy of the same fork commit with square corners
++# (see crafts/egui-absat.patch). Upstream: keep the complete egui family and native event bridge on reviewed fork commits.
+ [patch.crates-io]
+-ecolor = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-emath = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-epaint = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-epaint_default_fonts = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-egui = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-egui-winit = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-egui-wgpu = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-egui_glow = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-egui_extras = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-egui_kittest = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-egui_system_font_provider = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-eframe = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-egui_demo_lib = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
+-egui_inspection = { git = "https://github.com/storytold/egui.git", rev = "399fc6e0ea65059e37de680f11ebbd177bf7d4ff" }
++ecolor = { path = "../egui-399fc6e/crates/ecolor" }
++emath = { path = "../egui-399fc6e/crates/emath" }
++epaint = { path = "../egui-399fc6e/crates/epaint" }
++epaint_default_fonts = { path = "../egui-399fc6e/crates/epaint_default_fonts" }
++egui = { path = "../egui-399fc6e/crates/egui" }
++egui-winit = { path = "../egui-399fc6e/crates/egui-winit" }
++egui-wgpu = { path = "../egui-399fc6e/crates/egui-wgpu" }
++egui_glow = { path = "../egui-399fc6e/crates/egui_glow" }
++egui_extras = { path = "../egui-399fc6e/crates/egui_extras" }
++egui_kittest = { path = "../egui-399fc6e/crates/egui_kittest" }
++egui_system_font_provider = { path = "../egui-399fc6e/crates/egui_system_font_provider" }
++eframe = { path = "../egui-399fc6e/crates/eframe" }
++egui_demo_lib = { path = "../egui-399fc6e/crates/egui_demo_lib" }
++egui_inspection = { path = "../egui-399fc6e/crates/egui_inspection" }
+ winit = { git = "https://github.com/storytold/winit.git", rev = "3fd7ae64762f82a73b78bd24f453f82c4291067d" }
+ 
+ # cl's app mode (craft-libs docs/development.md, "App workspaces"): every command selects these packages,
 diff --git a/apps/filmcraft-cli/src/main.rs b/apps/filmcraft-cli/src/main.rs
 index d61e784..a11fb12 100644
 --- a/apps/filmcraft-cli/src/main.rs

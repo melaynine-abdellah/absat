@@ -17,6 +17,14 @@ checkout photocraft https://github.com/storytold/photocraft.git "$(cat "$here/ph
 # PhotoCraft's shared libraries, with Absat's theme names (its Cargo.toml patches them in)
 checkout craft-libs https://github.com/storytold/craft-libs.git "$(cat "$here/craft-libs.rev")"
 
+# The egui family both studios pin, with square corners (their Cargo.toml patches point here)
+for rev in 399fc6e0ea65059e37de680f11ebbd177bf7d4ff 6efc317490d9aaac118cd7a2bc9471b0a2eca96d; do
+  d="$src/egui-${rev:0:7}"
+  if [ ! -d "$d" ]; then git clone --quiet https://github.com/storytold/egui.git "$d"; fi
+  git -C "$d" checkout --quiet --force "$rev"
+  git -C "$d" apply "$here/egui-absat.patch"
+done
+
 # Absat's logo and icon in place of the upstream ones (the studios show no other brand)
 b="$here/brand"
 cp "$b/absat-logo-white.png" "$b/absat-logo-orange.png" "$src/filmcraft/docs/brand/"

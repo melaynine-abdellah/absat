@@ -1,0 +1,15 @@
+diff --git a/crates/epaint/src/tessellator.rs b/crates/epaint/src/tessellator.rs
+index a4eef8e5..eb44937a 100644
+--- a/crates/epaint/src/tessellator.rs
++++ b/crates/epaint/src/tessellator.rs
+@@ -2033,7 +2033,9 @@ impl Tessellator {
+             angle,
+         } = *rect_shape;
+ 
+-        let mut corner_radius = CornerRadiusF32::from(corner_radius);
++        // Absat: every rectangle is drawn with square corners, whatever radius the UI asked for.
++        let _ = corner_radius;
++        let mut corner_radius = CornerRadiusF32::ZERO;
+         let round_to_pixels = round_to_pixels.unwrap_or(self.options.round_rects_to_pixels);
+ 
+         if stroke.width == 0.0 {

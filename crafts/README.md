@@ -31,3 +31,10 @@ The builds are not committed (about 50 MB each). To build them:
 
 Needs Rust with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli 0.2.129`, `trunk` and
 `wasm-opt` (binaryen).
+
+## Square corners
+
+Absat's UI has no rounded corners. Both studios pin a fork of egui; `build.sh` checks out those two
+commits next to the studios (`egui-399fc6e`, `egui-6efc317`) and applies `egui-absat.patch`, which
+makes epaint draw every rectangle square. The studios' `Cargo.toml` patch the egui family to those
+local copies, so the one change covers every panel, button, menu and window.
