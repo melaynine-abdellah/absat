@@ -11,6 +11,18 @@ The patches here restyle them for Absat (Noir palette, one orange accent, rounde
 panels, pill tabs, a new default layout in FilmCraft) and add what the embedding needs
 (`?theme=`, `?lang=`, and a host bridge for PhotoCraft). The studios are English only.
 
+## Names, logos and licenses
+
+The studios show only Absat's name and logo: "Absat Video" and "Absat Photo", the Absat
+wordmark and icon from `brand/` (copied over the upstream images by `build.sh`). The upstream
+community links (website, Discord, GitHub, tutorials) are removed from the Home screens, the Help
+menus and the About windows. The upstream NOTICE says its product names and logos are trademarks
+outside the open-source license, so they must not appear in Absat.
+
+The code itself stays under MIT OR Apache-2.0, which asks that the license texts and copyright
+notice travel with every copy: `build.sh` puts `LICENSE-MIT`, `LICENSE-APACHE` and `NOTICE` in
+`frontend/public/crafts/<app>/licenses/`. Keep them there.
+
 The builds are not committed (about 50 MB each). To build them:
 
 ```bash

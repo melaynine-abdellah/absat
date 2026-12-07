@@ -1,0 +1,41 @@
+diff --git a/crates/theme/src/builtins.rs b/crates/theme/src/builtins.rs
+index b73b456da..8fd442174 100644
+--- a/crates/theme/src/builtins.rs
++++ b/crates/theme/src/builtins.rs
+@@ -1,4 +1,4 @@
+-//! The built-in themes: thirteen `craft-design-theme` files in `crates/theme/themes/`, embedded in
++//! The built-in themes: eleven `craft-design-theme` files in `crates/theme/themes/`, embedded in
+ //! the binary and parsed once.
+ 
+ use std::sync::LazyLock;
+@@ -8,7 +8,7 @@ use super::format;
+ use crate::SUITE_DEFAULT;
+ 
+ /// Each built-in's file name (without `.json`) and its text.
+-pub(super) const SOURCES: [(&str, &str); 13] = [
++pub(super) const SOURCES: [(&str, &str); 11] = [
+     ("artcraft", include_str!("../themes/artcraft.json")),
+     ("pro", include_str!("../themes/pro.json")),
+     ("pro-light-gray", include_str!("../themes/pro-light-gray.json")),
+@@ -19,8 +19,6 @@ pub(super) const SOURCES: [(&str, &str); 13] = [
+     ("breeze", include_str!("../themes/breeze.json")),
+     ("classic", include_str!("../themes/classic.json")),
+     ("soft", include_str!("../themes/soft.json")),
+-    ("vectorcraft-modern", include_str!("../themes/vectorcraft-modern.json")),
+-    ("vectorcraft-modern-medium", include_str!("../themes/vectorcraft-modern-medium.json")),
+     ("solarized-light", include_str!("../themes/solarized-light.json")),
+ ];
+ 
+diff --git a/crates/theme/themes/artcraft.json b/crates/theme/themes/artcraft.json
+index fc76cccc4..0b94e7dd6 100644
+--- a/crates/theme/themes/artcraft.json
++++ b/crates/theme/themes/artcraft.json
+@@ -2,7 +2,7 @@
+   "schema": "craft-design-theme",
+   "schema_version": 1,
+   "id": "craft.artcraft",
+-  "name": "ArtCraft",
++  "name": "Absat",
+   "version": 1,
+   "variants": "both",
+   "contrast_intent": "standard",

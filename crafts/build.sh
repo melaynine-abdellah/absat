@@ -14,9 +14,18 @@ checkout() { # name url rev
 
 checkout filmcraft https://github.com/storytold/filmcraft.git "$(cat "$here/filmcraft.rev")"
 checkout photocraft https://github.com/storytold/photocraft.git "$(cat "$here/photocraft.rev")"
+# PhotoCraft's shared libraries, with Absat's theme names (its Cargo.toml patches them in)
+checkout craft-libs https://github.com/storytold/craft-libs.git "$(cat "$here/craft-libs.rev")"
+
+# Absat's logo and icon in place of the upstream ones (the studios show no other brand)
+b="$here/brand"
+cp "$b/absat-logo-white.png" "$b/absat-logo-orange.png" "$src/filmcraft/docs/brand/"
+cp "$b/absat-icon-128.png" "$src/filmcraft/assets/app-icon/hicolor/128x128/apps/ai.storyteller.filmcraft.png"
+cp "$b/absat-icon-128.png" "$src/filmcraft/apps/filmcraft-web/web/favicon.png"
+cp "$b/absat-icon-128.png" "$src/photocraft/assets/app-icon/hicolor/128x128/apps/ai.storyteller.photocraft.png"
 
 (cd "$src/filmcraft" && cargo xtask web)
-(cd "$src/photocraft/apps/photocraft-web" && trunk build --release)  
+(cd "$src/photocraft/apps/photocraft-web" && trunk build --release)
 
 out="$repo/frontend/public/crafts"
 rm -rf "$out/filmcraft" "$out/photocraft"
@@ -27,6 +36,12 @@ cp -R "$src/photocraft/dist/web/." "$out/photocraft/"
 sed -i.bak 's/background: #1b1c1f;/background: #090D0C;/' "$out/filmcraft/index.html"
 sed -i.bak 's/background: #262626;/background: #090D0C;/' "$out/photocraft/index.html"
 rm -f "$out"/*/index.html.bak
+cp "$here/brand/absat-icon-128.png" "$out/photocraft/favicon.png"
+# The MIT/Apache terms require the license texts and copyright notice to travel with the copies
+for app in filmcraft photocraft; do
+  mkdir -p "$out/$app/licenses"
+  cp "$src/$app/LICENSE-MIT" "$src/$app/LICENSE-APACHE" "$src/$app/NOTICE" "$out/$app/licenses/"
+done
 # Absat's Arabic face for PhotoCraft's text (its script fallback and font menus)
 mkdir -p "$out/photocraft/fonts/alakhbar"
 cp "$repo/frontend/public/fonts/Alakhbar-Regular.ttf" "$repo/frontend/public/fonts/Alakhbar-Bold.ttf" "$out/photocraft/fonts/alakhbar/"
