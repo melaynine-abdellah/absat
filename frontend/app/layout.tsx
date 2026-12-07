@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import localFont from "next/font/local";
+import { Outfit } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { NavigationProgress } from '@/components/NavigationProgress'
 import { LangProvider } from '@/lib/i18n'
@@ -16,8 +17,15 @@ const alakhbar = localFont({
   display: 'swap',
 });
 
+const outfit = Outfit({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-outfit',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: 'MPP — Media Production Platform',
+  title: 'Absat — studio de production média',
   description: 'Streamlined media production for journalists and designers',
 }
 
@@ -27,7 +35,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" className={cn("font-sans", alakhbar.variable)} suppressHydrationWarning>
+    <html lang="fr" className={cn("font-sans", alakhbar.variable, outfit.variable)} suppressHydrationWarning>
       <head>
         {/* Runs synchronously before paint — eliminates language flash */}
         <script dangerouslySetInnerHTML={{ __html: `
@@ -41,7 +49,7 @@ export default function RootLayout({
           } catch(e) {}
         `}} />
       </head>
-      <body style={{ fontFamily: 'var(--font-alakhbar)' }}>
+      <body style={{ fontFamily: 'var(--font-ui)' }}>
         <ThemeProvider>
           <LangProvider>
             <NavigationProgress />

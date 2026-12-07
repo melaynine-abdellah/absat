@@ -9,6 +9,7 @@ import { TopBar } from '@/components/layout/TopBar'
 import { TemplateCard } from '@/components/workspace/TemplateCard'
 import { ProjectWizard } from '@/components/workspace/ProjectWizard'
 import { TemplateCreateWizard } from '@/components/workspace/TemplateCreateWizard'
+import { DashboardOverview } from '@/components/workspace/DashboardOverview'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -112,7 +113,7 @@ export default function WorkspacePage() {
   return (
     <AppShell>
       <TopBar
-        title={t('ws_title')}
+        title={user?.full_name ? t('dash_hello', { name: user.full_name.split(' ')[0] }) : t('ws_title')}
         subtitle={
           templates.length === 1
             ? t('ws_sub_one')
@@ -124,15 +125,15 @@ export default function WorkspacePage() {
             <div
               role="group"
               aria-label="View mode"
-              className="flex items-center rounded-lg bg-[var(--bg-2)] border border-[var(--border-subtle)] p-0.5"
+              className="flex items-center rounded-full p-1" style={{ background: 'var(--panel-bg)', border: '1px solid var(--panel-border)' }}
             >
               <button
                 onClick={() => setViewMode('grid')}
                 aria-label="Grid view"
                 aria-pressed={viewMode === 'grid'}
-                className={`h-8 w-8 flex items-center justify-center rounded-md transition-colors ${
+                className={`h-9 w-9 flex items-center justify-center rounded-full transition-colors ${
                   viewMode === 'grid'
-                    ? 'bg-[var(--bg-4)] text-[var(--text-primary)]'
+                    ? 'bg-[var(--pill-bg)] text-[var(--pill-fg)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                 }`}
               >
@@ -142,9 +143,9 @@ export default function WorkspacePage() {
                 onClick={() => setViewMode('list')}
                 aria-label="List view"
                 aria-pressed={viewMode === 'list'}
-                className={`h-8 w-8 flex items-center justify-center rounded-md transition-colors ${
+                className={`h-9 w-9 flex items-center justify-center rounded-full transition-colors ${
                   viewMode === 'list'
-                    ? 'bg-[var(--bg-4)] text-[var(--text-primary)]'
+                    ? 'bg-[var(--pill-bg)] text-[var(--pill-fg)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                 }`}
               >
@@ -169,7 +170,9 @@ export default function WorkspacePage() {
 
       {/* ── Main content ───────────────────────────────────────────────── */}
       <main className="flex-1 overflow-y-auto scroll-thin">
-        <div className="px-6 py-5 max-w-7xl mx-auto">
+        <div className="px-3 sm:px-6 pb-10 pt-1 max-w-[1500px] mx-auto">
+          <DashboardOverview />
+          <h2 className="text-[22px] mb-4">{t('dash_templates')}</h2>
 
           {/* Filter row */}
           <div className="mb-7 flex items-center justify-between gap-4">

@@ -39,7 +39,7 @@ export function Logo({
         alt=""
         aria-hidden="true"
         {...dims}
-        className={`${common} block dark:hidden`}
+        className={`${common} block dark:hidden logo-ink`}
         loading={priority ? 'eager' : 'lazy'}
         decoding="async"
       />
