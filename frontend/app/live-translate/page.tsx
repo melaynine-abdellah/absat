@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import dynamic from 'next/dynamic'
 import { motion } from 'framer-motion'
 import {
   LogOut, User, LayoutGrid, Radio, Mic, Square, AlertCircle, Volume2, VolumeX, Trash2,
@@ -13,7 +12,6 @@ import { clearAuth } from '@/lib/auth'
 import { useTranslation, Lang } from '@/lib/i18n'
 import ToolNav from '@/components/layout/ToolNav'
 
-const DotField = dynamic<Record<string, unknown>>(() => import('@/components/DotField.jsx'), { ssr: false })
 
 interface Line { id: number; original: string; translated: string; lang: string }
 
@@ -125,10 +123,8 @@ export default function LiveTranslatePage() {
   function logout() { stop(); clearAuth(); router.push('/login') }
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden rail-offset" style={{ background: 'linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 60%, var(--bg-0) 100%)' }}>
-      <div className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0.5 }}>
-        <DotField dotRadius={2} dotSpacing={24} gradientFrom="rgba(var(--accent-rgb),0.1)" gradientTo="rgba(0,80,200,0.5)" bulgeOnly bulgeStrength={90} cursorRadius={260} glowColor="rgba(var(--accent-rgb),0.1)" glowRadius={120} waveAmplitude={2} />
-      </div>
+    <div className="noir-app noir-page">
+      <div className="noir-beams" aria-hidden="true" />
 
       <ToolNav />
 

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
-import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LogOut, User, LayoutGrid, Globe2, Loader2,
@@ -14,23 +13,8 @@ import { clearAuth } from '@/lib/auth'
 import { useTranslation, Lang } from '@/lib/i18n'
 import ToolNav from '@/components/layout/ToolNav'
 
-const BeamFallback = () => (
-  <div style={{ position: 'absolute', inset: 0, display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>
-    <div style={{ position: 'absolute', top: 0, width: 2, height: '55%', background: 'linear-gradient(to bottom, rgba(var(--accent-rgb),0.85) 0%, rgba(var(--accent-rgb),0) 100%)', boxShadow: '0 0 12px 3px rgba(var(--accent-rgb),0.35), 0 0 40px 8px rgba(var(--accent-rgb),0.12)' }} />
-    <div style={{ position: 'absolute', top: '10%', width: 600, height: 300, background: 'radial-gradient(ellipse, rgba(var(--accent-rgb),0.07) 0%, transparent 70%)' }} />
-  </div>
-)
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const LaserFlow = dynamic<any>(
-  () => import('@/components/LaserFlow.jsx').then((m) => ({ default: m.LaserFlow })),
-  { ssr: false, loading: BeamFallback }
-)
 
-const DotField = dynamic<Record<string, unknown>>(
-  () => import('@/components/DotField.jsx'),
-  { ssr: false }
-)
 
 type Step = 'upload' | 'processing' | 'review'
 
@@ -410,89 +394,8 @@ export default function TranscriptionPage() {
   }
 
   return (
-    <div
-      className="relative min-h-screen overflow-x-hidden rail-offset"
-      style={{ background: 'linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 60%, var(--bg-0) 100%)' }}
-    >
-      {/* DotField — full-screen subtle dot grid texture */}
-      <div className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0.55 }}>
-        <DotField
-          dotRadius={2}
-          dotSpacing={24}
-          gradientFrom="rgba(var(--accent-rgb),0.1)"
-          gradientTo="rgba(0,80,200,0.5)"
-          bulgeOnly={true}
-          bulgeStrength={90}
-          cursorRadius={260}
-          glowColor="rgba(var(--accent-rgb),0.1)"
-          glowRadius={120}
-          waveAmplitude={2}
-        />
-      </div>
-
-      {/* LaserFlow — top beam, masked at ~65vh so fog doesn't bleed below upload zone */}
-      <div
-        className="pointer-events-none absolute top-0 left-0 right-0 z-0"
-        style={{
-          height: '68vh',
-          maskImage: 'linear-gradient(to bottom, black 50%, transparent 100%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, black 50%, transparent 100%)',
-        }}
-      >
-        <LaserFlow
-          color="var(--accent)"
-          flowSpeed={1}
-          verticalSizing={1}
-          horizontalSizing={0.2}
-          fogIntensity={0}
-          fogScale={0}
-          wispIntensity={2}
-          wispDensity={2}
-          decay={2}
-          falloffStart={0.5}
-          horizontalBeamOffset={-0.01}
-          verticalBeamOffset={-0.08}
-          flowStrength={0.25}
-        />
-        
-      </div>
-<div
-        className="pointer-events-none absolute bottom-0 left-0 right-0 z-0 rotate-180 "
-        style={{
-          height: '68vh',
-          maskImage: 'linear-gradient(to bottom, black 50%, transparent 100%)',
-          WebkitMaskImage: 'linear-gradient(to bottom, black 50%, transparent 100%)',
-        }}
-      >
-        <LaserFlow
-          color="var(--accent)"
-          flowSpeed={0}
-          verticalSizing={1}
-          horizontalSizing={0.2}
-          fogIntensity={0}
-          fogScale={0}
-          wispIntensity={2}
-          wispDensity={2}
-          decay={2}
-          falloffStart={0.5}
-          horizontalBeamOffset={0.01}
-          verticalBeamOffset={0.02}
-          flowStrength={0.25}
-        />
-        
-      </div>
-      {/* Bottom downward cone glow */}
-      <div
-        className="pointer-events-none absolute z-0"
-        style={{
-          top: '52vh',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          width: 700,
-          height: 360,
-          background: 'radial-gradient(ellipse 35% 80% at 50% 0%, rgba(var(--accent-rgb),0.22) 0%, rgba(var(--accent-rgb),0.08) 50%, transparent 80%)',
-        }}
-      />
+    <div className="noir-app noir-page">
+      <div className="noir-beams" aria-hidden="true" />
 
       <ToolNav />
 

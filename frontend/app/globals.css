@@ -1937,3 +1937,7 @@ html.lang-ar .noir-serif { font-family: inherit; font-style: normal; color: var(
 [dir="rtl"] .noir-logo { -webkit-mask-position: right center; mask-position: right center; }
 :root { --logo-color: #FF6B2C; }
 .dark { --logo-color: #FFFFFF; }
+
+/* Tool pages scroll the document itself */
+.noir-app.noir-page { overflow: visible; overflow-x: clip; }
+.noir-app.noir-page > :not(.noir-beams) { position: relative; z-index: 1; }
