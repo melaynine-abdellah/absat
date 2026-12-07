@@ -184,7 +184,7 @@ export default function VoiceClonePage() {
           {step === 'setup' && (
             <motion.div key="setup" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
               {!anyProvider && (
-                <div className="flex items-start gap-2 mb-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(255,180,0,0.08)', border: '1px solid rgba(255,180,0,0.25)', color: '#ffd27a' }}>
+                <div className="flex items-start gap-2 mb-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(var(--fg-rgb),0.08)', border: '1px solid rgba(var(--fg-rgb),0.25)', color: 'var(--text-secondary)' }}>
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" /> {t('vc_provider_unconfigured')}
                 </div>
               )}
@@ -239,13 +239,13 @@ export default function VoiceClonePage() {
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 mt-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(255,60,60,0.08)', border: '1px solid rgba(255,60,60,0.25)', color: '#ff8a8a' }}>
+                <div className="flex items-center gap-2 mt-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(var(--accent-rgb),0.08)', border: '1px solid rgba(var(--accent-rgb),0.25)', color: 'var(--accent)' }}>
                   <AlertCircle className="h-4 w-4 shrink-0" /> {error}
                 </div>
               )}
 
               <button onClick={start} className="w-full mt-6 flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold transition-all"
-                style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))', color: 'var(--primary-foreground)', boxShadow: '0 0 24px rgba(var(--accent-rgb),0.25)' }}>
+                style={{ background: 'var(--accent-solid)', color: 'var(--on-accent)', boxShadow: '0 0 24px rgba(var(--accent-rgb),0.25)' }}>
                 <Mic className="h-4 w-4" /> {t('vc_start')}
               </button>
 
@@ -259,7 +259,7 @@ export default function VoiceClonePage() {
               <p className="text-[var(--text-primary)] font-medium text-lg">{t('vc_processing')}</p>
               <p className="text-sm mt-2 max-w-md" style={{ color: 'rgba(var(--fg-rgb),0.45)' }}>{t('vc_processing_hint')}</p>
               <div className="w-full max-w-md mt-8 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(var(--fg-rgb),0.08)' }}>
-                <motion.div className="h-full" style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))' }} animate={{ width: `${progress}%` }} transition={{ ease: 'easeOut' }} />
+                <motion.div className="h-full" style={{ background: 'var(--accent-solid)' }} animate={{ width: `${progress}%` }} transition={{ ease: 'easeOut' }} />
               </div>
               <p className="text-xs mt-2" style={{ color: 'rgba(var(--fg-rgb),0.35)' }}>{progress}%</p>
             </motion.div>
@@ -279,7 +279,7 @@ export default function VoiceClonePage() {
                     <Download className="h-4 w-4" /> {t('vc_download')}
                   </a>
                 )}
-                <button onClick={reset} className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ml-auto" style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))', color: 'var(--primary-foreground)' }}>
+                <button onClick={reset} className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ml-auto" style={{ background: 'var(--accent-solid)', color: 'var(--on-accent)' }}>
                   <Plus className="h-4 w-4" /> {t('vc_new')}
                 </button>
               </div>
@@ -332,10 +332,10 @@ function JobList({ jobs, t, onOpen, onDelete }: { jobs: VCJob[]; t: (k: any) => 
 
 function StatusBadge({ status }: { status: VCJob['status'] }) {
   const map: Record<VCJob['status'], { label: string; color: string; bg: string }> = {
-    pending:    { label: '…', color: '#ffd27a', bg: 'rgba(255,180,0,0.12)' },
-    processing: { label: '', color: '#7ad0ff', bg: 'rgba(var(--accent-rgb),0.12)' },
-    completed:  { label: '✓', color: '#7affb0', bg: 'rgba(0,255,140,0.10)' },
-    failed:     { label: '✕', color: '#ff8a8a', bg: 'rgba(255,60,60,0.12)' },
+    pending:    { label: '…', color: 'var(--text-secondary)', bg: 'rgba(var(--fg-rgb),0.12)' },
+    processing: { label: '', color: 'var(--text-primary)', bg: 'rgba(var(--accent-rgb),0.12)' },
+    completed:  { label: '✓', color: 'var(--accent)', bg: 'rgba(var(--accent-rgb),0.10)' },
+    failed:     { label: '✕', color: 'var(--accent)', bg: 'rgba(var(--accent-rgb),0.12)' },
   }
   const s = map[status]
   return (

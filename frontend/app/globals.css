@@ -141,8 +141,8 @@
 
   --grad-from: #FF6B2C;
   --grad-to:   #FF9A5C;
-  --gradient-brand: linear-gradient(120deg, #FF6B2C 0%, #FF8A47 60%, #FFA66B 100%);
-  --gradient-soft:  linear-gradient(160deg, rgba(255,107,44,0.06) 0%, rgba(31,158,134,0.04) 100%);
+  --gradient-brand: linear-gradient(120deg, #FF6B2C 0%, #FF6B2C 100%);
+  --gradient-soft:  linear-gradient(160deg, rgba(11,18,16,0.02) 0%, rgba(11,18,16,0.02) 100%);
   --gradient-mesh:
     radial-gradient(60% 80% at 50% -10%, rgba(31,158,134,0.10) 0%, transparent 60%),
     radial-gradient(40% 60% at 90% 0%,  rgba(255,107,44,0.06) 0%, transparent 60%);
@@ -249,8 +249,8 @@
 
   --grad-from: #FF6B2C;
   --grad-to:   #FF9A5C;
-  --gradient-brand: linear-gradient(120deg, #FF6B2C 0%, #FF8A47 60%, #FFA66B 100%);
-  --gradient-soft:  linear-gradient(160deg, rgba(255,107,44,0.08) 0%, rgba(91,227,196,0.04) 100%);
+  --gradient-brand: linear-gradient(120deg, #FF6B2C 0%, #FF6B2C 100%);
+  --gradient-soft:  linear-gradient(160deg, rgba(255,255,255,0.025) 0%, rgba(255,255,255,0.015) 100%);
   --gradient-mesh:
     radial-gradient(60% 80% at 50% -10%, rgba(91,227,196,0.10) 0%, transparent 60%),
     radial-gradient(40% 60% at 90% 0%,  rgba(255,107,44,0.06) 0%, transparent 60%);
@@ -1077,12 +1077,14 @@ html[dir="rtl"] .rail-link.active::before { border-radius: 4px 0 0 4px; }
 
 /* Gradient text accent (brand-blue → cyan) */
 .text-gradient {
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
+  /* Noir: one flat accent, in the editorial serif */
+  color: var(--accent-solid);
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--font-serif), serif;
+  font-style: italic;
+  font-weight: 400;
 }
+.lang-ar .text-gradient { font-family: inherit; font-style: normal; font-weight: inherit; }
 
 /* ── Eyebrow label (pill) ───────────────────────────────────────────────── */
 .eyebrow {

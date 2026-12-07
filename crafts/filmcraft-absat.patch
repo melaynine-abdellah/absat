@@ -1,0 +1,428 @@
+diff --git a/apps/filmcraft-web/src/lib.rs b/apps/filmcraft-web/src/lib.rs
+index e61b71c..a4f7cbb 100644
+--- a/apps/filmcraft-web/src/lib.rs
++++ b/apps/filmcraft-web/src/lib.rs
+@@ -129,6 +129,11 @@ impl eframe::App for WebApp {
+     }
+ }
+ 
++/// A query parameter's value (`?theme=light`), if the page has it.
++fn query_value(name: &str) -> Option<String> {
++    web_sys::window().and_then(|w| w.location().search().ok()).and_then(|s| web_sys::UrlSearchParams::new_with_str(&s).ok()).and_then(|p| p.get(name))
++}
++
+ fn query_flag(name: &str) -> bool {
+     web_sys::window().and_then(|w| w.location().search().ok()).and_then(|s| web_sys::UrlSearchParams::new_with_str(&s).ok()).is_some_and(|p| p.has(name))
+ }
+@@ -217,6 +222,16 @@ pub async fn start(canvas_id: String) -> Result<(), JsValue> {
+                 } else if demo {
+                     let _ = session.execute("file.openDemoProject", json!({}));
+                 }
++                // Absat opens the studio with its own appearance and language: `?theme=light|dark`
++                // and `?lang=fr|ar|en`. FilmCraft has no Arabic catalogue yet, so Arabic shows French.
++                if let Some(mode) = query_value("theme").filter(|m| m == "light" || m == "dark") {
++                    session.prefs.appearance.appearance_mode = mode;
++                }
++                // Absat's single accent, whatever an earlier visit stored.
++                session.prefs.appearance.highlight_color = "#ff6b2c".into();
++                if let Some(lang) = query_value("lang") {
++                    session.prefs.general.interface_language = if lang == "en" { "en".into() } else { "fr".into() };
++                }
+                 let mut app = FilmcraftApp::new(session);
+                 import::install_hooks(&mut app);
+                 // Settings ▸ General ▸ Interface Language ▸ System Language (#218): the browser's languages.
+diff --git a/crates/engine/src/settings/prefs.rs b/crates/engine/src/settings/prefs.rs
+index abfbd93..2c4f0d9 100644
+--- a/crates/engine/src/settings/prefs.rs
++++ b/crates/engine/src/settings/prefs.rs
+@@ -152,7 +152,7 @@ impl AppearancePrefs {
+     }
+ }
+ 
+-pub const DEFAULT_HIGHLIGHT: &str = "#2f6bdf";
++pub const DEFAULT_HIGHLIGHT: &str = "#ff6b2c";
+ 
+ /// Settings ▸ Audio Hardware (the cpal output on desktop).
+ #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+diff --git a/crates/ui-egui/src/dock.rs b/crates/ui-egui/src/dock.rs
+index 1000d86..6a1732d 100644
+--- a/crates/ui-egui/src/dock.rs
++++ b/crates/ui-egui/src/dock.rs
+@@ -756,16 +756,25 @@ fn workspace_root(name: &str) -> Node<PanelKind> {
+             ),
+             hsplit(Ratio(0.26), tabs(&[Project, MediaBrowser, Libraries, Info, Effects, Markers, History], 0), bottom_editing()),
+         ),
+-        // Editing (default), Learning, Review — Premiere 26 factory layout:
+-        // top: Source group | Program | Properties; bottom: Project group | Tools | Timeline | Meters.
++        // Editing (default), Learning, Review — Absat's studio: a tool rail, the media column, one
++        // large monitor in the middle and the inspector on the right; the timeline runs across the
++        // bottom with the meters beside it.
+         _ => vsplit(
+-            Ratio(0.57),
++            Ratio(0.64),
+             hsplit(
+-                Ratio(0.72),
+-                hsplit(Ratio(0.5), tabs(&[Source, EffectControls, AudioClipMixer, Metadata], 0), tabs(&[Program], 0)),
+-                tabs(&[Properties, EssentialGraphics, Text], 0),
++                SplitSize::FixedFirst(TOOLS_WIDTH),
++                tabs(&[Tools], 0),
++                hsplit(
++                    Ratio(0.21),
++                    tabs(&[Project, MediaBrowser, Effects, Libraries, Markers, History, Info], 0),
++                    hsplit(
++                        Ratio(0.74),
++                        tabs(&[Program, Source], 0),
++                        tabs(&[Properties, EffectControls, EssentialGraphics, Text, AudioClipMixer, Metadata], 0),
++                    ),
++                ),
+             ),
+-            hsplit(Ratio(0.29), tabs(&[Project, MediaBrowser, Libraries, Info, Effects, Markers, History], 0), bottom_editing()),
++            hsplit(SplitSize::FixedSecond(METERS_WIDTH), tabs(&[Timeline], 0), tabs(&[AudioMeters], 0)),
+         ),
+     }
+ }
+diff --git a/crates/ui-egui/src/dock_ui.rs b/crates/ui-egui/src/dock_ui.rs
+index 6bc1cbd..336d48c 100644
+--- a/crates/ui-egui/src/dock_ui.rs
++++ b/crates/ui-egui/src/dock_ui.rs
+@@ -440,7 +440,8 @@ impl FilmcraftApp {
+             .close_others_item(true)
+             .float_on_empty_drop(false)
+             .title_bar_docks(false)
+-            .wheel_selects_tabs(true);
++            .wheel_selects_tabs(true)
++            .tab_look(craft_ui::tabs::PanelTabLook::Pill);
+         let mut child = ui.new_child(egui::UiBuilder::new().max_rect(body).id_salt("filmcraft-dock-area"));
+         child.set_clip_rect(body.intersect(ui.clip_rect()));
+         // One request per bring-forward: a later pass does not take the stacking back.
+@@ -698,7 +699,9 @@ impl DockPanels<PanelKind> for FilmPanels<'_> {
+         // Every panel sits on FilmCraft's own panel background in each theme (`Tokens::panel_bg`,
+         // the dock background production gave its bodies), under the panel's content; the dock's
+         // frame, tabs and header around it stay the dock's.
+-        ui.painter().rect_filled(rect.union(cx.rect), 0.0, t.panel_bg);
++        // Absat: the group's surface is a rounded card; keep its lower corners round.
++        let corner = t.radius.clamp(0.0, 255.0) as u8;
++        ui.painter().rect_filled(rect.union(cx.rect), egui::CornerRadius { nw: 0, ne: 0, sw: corner, se: corner }, t.panel_bg);
+         self.block_native(ui);
+         self.bodies.push((*panel, rect, ui.layer_id()));
+         // A panel in its own OS window draws in that window's coordinates: its automation
+diff --git a/crates/ui-egui/src/framework.rs b/crates/ui-egui/src/framework.rs
+index 9a566a0..313bcd2 100644
+--- a/crates/ui-egui/src/framework.rs
++++ b/crates/ui-egui/src/framework.rs
+@@ -81,6 +81,7 @@ pub fn install_headless_with(ctx: &Context, system: Arc<dyn WindowSystem>) {
+ pub fn before_input(ctx: &Context, app: &FilmcraftApp) {
+     let mode = if app.ui.dark { Mode::Dark } else { Mode::Light };
+     let mut root = RootEnv::new().mode(mode).scale(Scale::new(ctx.zoom_factor()));
++    root.sizes = Arc::clone(app_sizes());
+     if let Some(theme) = crate::theme::craft_theme(&app.tokens) {
+         let accent = app.tokens.accent;
+         root = root.library_theme(theme).accent(Some(craft_theme::Rgba([accent.r(), accent.g(), accent.b(), 255])));
+@@ -91,6 +92,17 @@ pub fn before_input(ctx: &Context, app: &FilmcraftApp) {
+     });
+ }
+ 
++/// Absat's size overrides: panels stand apart as rounded cards on the window background, and
++/// buttons are pills. Parsed once so the runtime's token caches, keyed on the `Arc`, resolve once.
++fn app_sizes() -> &'static Arc<craft_theme::AppSizes> {
++    static SIZES: std::sync::LazyLock<Arc<craft_theme::AppSizes>> = std::sync::LazyLock::new(|| {
++        Arc::new(craft_theme::AppSizes::parse_or_default(
++            br#"{ "all": { "space.gap.tight": 8, "radius.panel": 14, "radius.surface": 12, "radius.window": 16, "radius.control": 8, "radius.button": 999 } }"#,
++        ))
++    });
++    &SIZES
++}
++
+ /// How many events of one frame's raw input came after its first pointer press: the runtime gives a pass at most one
+ /// press, as its last pointer event, and holds those events for the front of the next frame's input.
+ #[derive(Clone, Copy, Default)]
+diff --git a/crates/ui-egui/src/header.rs b/crates/ui-egui/src/header.rs
+index f9d732f..635ccfb 100644
+--- a/crates/ui-egui/src/header.rs
++++ b/crates/ui-egui/src/header.rs
+@@ -126,17 +126,9 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
+     let wresp = ui.interact(wr, egui::Id::unique("hdr-ws-name"), Sense::click());
+     app.auto.add("header.workspaceName", wr, &ws);
+     p.galley_with_override_text_color(pos2(wr.min.x + 4.0, rect.center().y - wg.size().y / 2.0), wg, if wresp.hovered() { t.text } else { t.text_dim });
+-    // Community: a labelled Discord button, always one click away.
++    // Absat: no community button; the title takes its place.
+     {
+-        let label = "Discord";
+-        let g = p.layout_no_wrap(label.to_string(), Tokens::ui(12.0), Color32::WHITE);
+-        let w = g.size().x + 34.0;
+-        let r = Rect::from_min_size(pos2(wr.min.x - w - 14.0, rect.center().y - 12.0), vec2(w, 24.0));
+-        let resp = ui.interact(r, egui::Id::unique("hdr-discord"), Sense::click()).on_hover_text(tl!("Join the ArtCraft Discord (discord.gg/artcraft)"));
+-        app.auto.add("header.discord", r, "Join the ArtCraft Discord");
+-        ui.painter().rect_filled(r, 12.0, if resp.hovered() { t.accent_hover } else { t.accent });
+-        icons::paint(ui.painter(), Rect::from_center_size(pos2(r.min.x + 14.0, r.center().y), vec2(14.0, 14.0)), Icon::Chat, Color32::WHITE);
+-        ui.painter().galley(pos2(r.min.x + 25.0, r.center().y - g.size().y / 2.0), g, Color32::WHITE);
++        let r = Rect::from_min_size(pos2(wr.min.x - 2.0, rect.center().y - 12.0), vec2(0.0, 24.0));
+         // Localized menus and user titles can be wider than English. Use the actual gap.
+         let left = left_end + 12.0;
+         let right = r.min.x - 12.0;
+@@ -154,9 +146,6 @@ pub fn show(app: &mut FilmcraftApp, ui: &mut egui::Ui, rect: Rect) {
+             );
+         }
+ 
+-        if resp.clicked() {
+-            crate::links::open(app, ui.ctx(), crate::links::DISCORD);
+-        }
+     }
+     let popup_id = egui::Id::unique("workspaces-popup");
+     if ws_resp.clicked() || wresp.clicked() {
+diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
+index 560c619..22bfb8a 100644
+--- a/crates/ui-egui/src/theme.rs
++++ b/crates/ui-egui/src/theme.rs
+@@ -1,7 +1,7 @@
+ //! Design tokens. Every widget reads colours/sizes from [`Tokens`] so themes apply everywhere.
+ //!
+-//! The default theme follows the look of Premiere Pro's current dark UI (values measured from
+-//! black-box screenshots, see `plan/premiere/02-ui-ux.md`); fonts are Inter + JetBrains Mono (OFL).
++//! Absat build: the "Noir" palette (green-black surfaces, one orange accent) and rounded,
++//! spaced panels; fonts are Inter + JetBrains Mono (OFL).
+ 
+ use std::sync::Arc;
+ 
+@@ -154,44 +154,44 @@ impl Tokens {
+         // Measured from Premiere 26 "Darkest" (plan/premiere/02-ui-ux.md §1).
+         let dark = Tokens {
+             kind,
+-            app_bg: Color32::from_rgb(0, 0, 0),
+-            header_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+-            panel_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+-            tab_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+-            tab_text: Color32::from_rgb(0xb0, 0xb0, 0xb0),
+-            tab_text_active: Color32::from_rgb(0xd1, 0xd1, 0xd1),
+-            focus: Color32::from_rgb(0x57, 0x94, 0xec),
+-            accent: Color32::from_rgb(0x2f, 0x6b, 0xdf),
+-            accent_hover: Color32::from_rgb(0x3f, 0x7c, 0xe8),
+-            text: Color32::from_rgb(0xd1, 0xd1, 0xd1),
+-            text_dim: Color32::from_rgb(0xb0, 0xb0, 0xb0),
+-            text_faint: Color32::from_rgb(0x6e, 0x6e, 0x6e),
+-            icon: Color32::from_rgb(0xb0, 0xb0, 0xb0),
+-            icon_active: Color32::from_rgb(0xd1, 0xd1, 0xd1),
+-            hover: Color32::from_rgb(0x2c, 0x2c, 0x2c),
+-            pressed: Color32::from_rgb(0x4b, 0x4b, 0x4b),
+-            field_bg: Color32::from_rgb(0x0e, 0x0e, 0x0e),
+-            field_border: Color32::from_rgb(0x30, 0x30, 0x30),
+-            separator: Color32::from_rgb(0x30, 0x30, 0x30),
+-            row_alt: Color32::from_rgb(0x21, 0x21, 0x21),
+-            row_selected: Color32::from_rgb(0x33, 0x33, 0x33),
+-            hot_text: Color32::from_rgb(0x40, 0x96, 0xf3),
+-            pill_active_bg: Color32::from_rgb(0x3a, 0x3a, 0x3a),
+-            clip_bar_bg: Color32::from_rgb(58, 58, 70),
+-            control_surface: Color32::from_rgb(0x24, 0x24, 0x24),
+-            control_well: Color32::from_rgb(0x10, 0x10, 0x10),
+-            control_border: Color32::from_rgb(0x50, 0x50, 0x50),
+-            control_handle_bg: Color32::from_rgb(0x2a, 0x2a, 0x2a),
++            app_bg: Color32::from_rgb(0x09, 0x0D, 0x0C),
++            header_bg: Color32::from_rgb(0x09, 0x0D, 0x0C),
++            panel_bg: Color32::from_rgb(0x12, 0x1A, 0x17),
++            tab_bg: Color32::from_rgb(0x12, 0x1A, 0x17),
++            tab_text: Color32::from_rgb(0x8F, 0xA3, 0x9C),
++            tab_text_active: Color32::from_rgb(0xEE, 0xF3, 0xF1),
++            focus: Color32::from_rgb(0xFF, 0x6B, 0x2C),
++            accent: Color32::from_rgb(0xFF, 0x6B, 0x2C),
++            accent_hover: Color32::from_rgb(0xFF, 0x82, 0x47),
++            text: Color32::from_rgb(0xEE, 0xF3, 0xF1),
++            text_dim: Color32::from_rgb(0xB9, 0xC7, 0xC2),
++            text_faint: Color32::from_rgb(0x71, 0x85, 0x7E),
++            icon: Color32::from_rgb(0xB9, 0xC7, 0xC2),
++            icon_active: Color32::from_rgb(0xEE, 0xF3, 0xF1),
++            hover: Color32::from_rgb(0x1C, 0x26, 0x22),
++            pressed: Color32::from_rgb(0x28, 0x35, 0x2F),
++            field_bg: Color32::from_rgb(0x0B, 0x12, 0x10),
++            field_border: Color32::from_rgb(0x2A, 0x37, 0x32),
++            separator: Color32::from_rgb(0x1F, 0x2A, 0x26),
++            row_alt: Color32::from_rgb(0x15, 0x1E, 0x1B),
++            row_selected: Color32::from_rgb(0x24, 0x32, 0x2C),
++            hot_text: Color32::from_rgb(0xFF, 0x94, 0x66),
++            pill_active_bg: Color32::from_rgb(0x2A, 0x38, 0x33),
++            clip_bar_bg: Color32::from_rgb(0x2A, 0x38, 0x33),
++            control_surface: Color32::from_rgb(0x18, 0x22, 0x1E),
++            control_well: Color32::from_rgb(0x0B, 0x12, 0x10),
++            control_border: Color32::from_rgb(0x3A, 0x4A, 0x44),
++            control_handle_bg: Color32::from_rgb(0x1F, 0x2A, 0x26),
+             control_handle: Color32::from_rgb(0xe0, 0xe0, 0xe0),
+             control_handle_dim: Color32::from_rgb(0xb0, 0xb0, 0xb0),
+-            plot_bg: Color32::from_rgb(0x18, 0x18, 0x18),
+-            plot_grid: Color32::from_rgb(0x2c, 0x2c, 0x2c),
+-            plot_axis: Color32::from_rgb(0x44, 0x44, 0x44),
++            plot_bg: Color32::from_rgb(0x0E, 0x15, 0x13),
++            plot_grid: Color32::from_rgb(0x1C, 0x26, 0x22),
++            plot_axis: Color32::from_rgb(0x2E, 0x3D, 0x37),
+             plot_handle: Color32::from_rgb(0xe0, 0xe0, 0xe0),
+             plot_handle_dim: Color32::from_rgb(0x90, 0x90, 0x90),
+             meter_bg: Color32::BLACK,
+-            meter_readout_bg: Color32::from_rgb(0x14, 0x14, 0x14),
+-            meter_clip_off: Color32::from_rgb(0x30, 0x30, 0x30),
++            meter_readout_bg: Color32::from_rgb(0x0E, 0x15, 0x13),
++            meter_clip_off: Color32::from_rgb(0x26, 0x33, 0x2E),
+             panner_bg: Color32::from_gray(22),
+             panner_border: Color32::from_gray(96),
+             panner_speaker: Color32::from_gray(144),
+@@ -214,71 +214,76 @@ impl Tokens {
+             slider_disabled_knob: Color32::from_gray(106),
+             button_hover: Color32::from_gray(42),
+             button_border: Color32::from_gray(75),
+-            caption_track_bg: Color32::from_rgb(0x23, 0x20, 0x2a),
++            caption_track_bg: Color32::from_rgb(0x1E, 0x29, 0x25),
+             scroll_thumb: Color32::from_gray(0x4b),
+             scroll_thumb_hover: Color32::from_gray(0x6a),
+             vertical_scroll_thumb: Color32::from_gray(80),
+-            disabled_clip_bg: Color32::from_gray(0x2a),
+-            tl_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+-            tl_track_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+-            tl_track_bg_alt: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+-            tl_header_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+-            tl_ruler_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+-            tl_ruler_tick: Color32::from_rgb(0x8d, 0x8d, 0x8d),
+-            tl_ruler_text: Color32::from_rgb(0xb0, 0xb0, 0xb0),
+-            playhead: Color32::from_rgb(0x58, 0x95, 0xec),
+-            track_target: Color32::from_rgb(0x26, 0x5b, 0xc1),
+-            in_out_shade: Color32::from_rgb(0x3f, 0x3f, 0x3f),
++            disabled_clip_bg: Color32::from_rgb(0x1F, 0x2A, 0x26),
++            tl_bg: Color32::from_rgb(0x12, 0x1A, 0x17),
++            tl_track_bg: Color32::from_rgb(0x12, 0x1A, 0x17),
++            tl_track_bg_alt: Color32::from_rgb(0x15, 0x1E, 0x1B),
++            tl_header_bg: Color32::from_rgb(0x12, 0x1A, 0x17),
++            tl_ruler_bg: Color32::from_rgb(0x12, 0x1A, 0x17),
++            tl_ruler_tick: Color32::from_rgb(0x5E, 0x71, 0x6A),
++            tl_ruler_text: Color32::from_rgb(0x8F, 0xA3, 0x9C),
++            playhead: Color32::from_rgb(0xFF, 0x6B, 0x2C),
++            track_target: Color32::from_rgb(0xC4, 0x52, 0x1F),
++            in_out_shade: Color32::from_rgb(0x26, 0x33, 0x2E),
+             clip_selected_border: Color32::from_rgb(0xeb, 0xeb, 0xeb),
+             render_red: Color32::from_rgb(0xe3, 0x48, 0x50),
+             render_yellow: Color32::from_rgb(0xf0, 0xf0, 0x4f),
+             render_green: Color32::from_rgb(0x2d, 0x9d, 0x78),
+-            monitor_bg: Color32::from_rgb(0x1d, 0x1d, 0x1d),
+-            timecode: Color32::from_rgb(0x40, 0x96, 0xf3),
++            monitor_bg: Color32::from_rgb(0x0B, 0x12, 0x10),
++            timecode: Color32::from_rgb(0xFF, 0x8A, 0x57),
+             danger: Color32::from_rgb(0xdc, 0x51, 0x3d),
+-            radius: 0.0,
+-            radius_sm: 4.0,
+-            gap: 4.0,
++            radius: 14.0,
++            radius_sm: 8.0,
++            gap: 10.0,
+             tab_h: 32.0,
+         };
+         match kind {
+             ThemeKind::Dark => dark,
+             ThemeKind::Medium => Tokens {
+-                app_bg: Color32::from_rgb(20, 20, 20),
+-                header_bg: Color32::from_rgb(0x32, 0x32, 0x32),
+-                panel_bg: Color32::from_rgb(0x32, 0x32, 0x32),
+-                tab_bg: Color32::from_rgb(0x32, 0x32, 0x32),
+-                field_bg: Color32::from_rgb(0x22, 0x22, 0x22),
+-                tl_bg: Color32::from_rgb(0x32, 0x32, 0x32),
+-                tl_track_bg: Color32::from_rgb(0x32, 0x32, 0x32),
+-                tl_track_bg_alt: Color32::from_rgb(0x32, 0x32, 0x32),
+-                tl_header_bg: Color32::from_rgb(0x32, 0x32, 0x32),
+-                tl_ruler_bg: Color32::from_rgb(0x32, 0x32, 0x32),
+-                monitor_bg: Color32::from_rgb(0x32, 0x32, 0x32),
+-                row_alt: Color32::from_rgb(50, 50, 50),
+-                hover: Color32::from_rgb(64, 64, 64),
++                app_bg: Color32::from_rgb(0x0E, 0x15, 0x13),
++                header_bg: Color32::from_rgb(0x0E, 0x15, 0x13),
++                panel_bg: Color32::from_rgb(0x1A, 0x24, 0x20),
++                tab_bg: Color32::from_rgb(0x1A, 0x24, 0x20),
++                field_bg: Color32::from_rgb(0x11, 0x19, 0x17),
++                tl_bg: Color32::from_rgb(0x1A, 0x24, 0x20),
++                tl_track_bg: Color32::from_rgb(0x1A, 0x24, 0x20),
++                tl_track_bg_alt: Color32::from_rgb(0x1D, 0x28, 0x24),
++                tl_header_bg: Color32::from_rgb(0x1A, 0x24, 0x20),
++                tl_ruler_bg: Color32::from_rgb(0x1A, 0x24, 0x20),
++                monitor_bg: Color32::from_rgb(0x11, 0x19, 0x17),
++                row_alt: Color32::from_rgb(0x1D, 0x28, 0x24),
++                hover: Color32::from_rgb(0x24, 0x30, 0x2B),
+                 ..dark
+             },
+             ThemeKind::Light => Tokens {
+-                app_bg: Color32::from_rgb(180, 180, 180),
+-                header_bg: Color32::from_rgb(214, 214, 214),
+-                panel_bg: Color32::from_rgb(232, 232, 232),
+-                tab_bg: Color32::from_rgb(232, 232, 232),
+-                tab_text: Color32::from_rgb(90, 90, 90),
+-                tab_text_active: Color32::from_rgb(20, 20, 20),
+-                text: Color32::from_rgb(34, 34, 34),
+-                text_dim: Color32::from_rgb(90, 90, 90),
+-                text_faint: Color32::from_rgb(140, 140, 140),
+-                icon: Color32::from_rgb(60, 60, 60),
+-                hover: Color32::from_rgb(210, 210, 210),
+-                pressed: Color32::from_rgb(196, 196, 196),
+-                field_bg: Color32::from_rgb(250, 250, 250),
+-                field_border: Color32::from_rgb(170, 170, 170),
+-                separator: Color32::from_rgb(200, 200, 200),
+-                row_alt: Color32::from_rgb(224, 224, 224),
+-                row_selected: Color32::from_rgb(170, 200, 240),
+-                pill_active_bg: Color32::from_rgb(196, 196, 196),
+-                clip_bar_bg: Color32::from_rgb(190, 203, 224),
++                        monitor_bg: Color32::from_rgb(0xE3, 0xE9, 0xE6),
++                accent: Color32::from_rgb(0xE8, 0x55, 0x1A),
++                focus: Color32::from_rgb(0xE8, 0x55, 0x1A),
++                timecode: Color32::from_rgb(0xC2, 0x41, 0x0C),
++                hot_text: Color32::from_rgb(0xC2, 0x41, 0x0C),
++        app_bg: Color32::from_rgb(0xE3, 0xE9, 0xE6),
++                header_bg: Color32::from_rgb(0xE3, 0xE9, 0xE6),
++                panel_bg: Color32::from_rgb(0xF8, 0xFA, 0xF9),
++                tab_bg: Color32::from_rgb(0xF8, 0xFA, 0xF9),
++                tab_text: Color32::from_rgb(0x5C, 0x6D, 0x67),
++                tab_text_active: Color32::from_rgb(0x0B, 0x12, 0x10),
++                text: Color32::from_rgb(0x0B, 0x12, 0x10),
++                text_dim: Color32::from_rgb(0x3C, 0x4B, 0x46),
++                text_faint: Color32::from_rgb(0x6F, 0x80, 0x7A),
++                icon: Color32::from_rgb(0x3C, 0x4B, 0x46),
++                hover: Color32::from_rgb(0xEA, 0xF0, 0xED),
++                pressed: Color32::from_rgb(0xDC, 0xE4, 0xE0),
++                field_bg: Color32::from_rgb(0xFF, 0xFF, 0xFF),
++                field_border: Color32::from_rgb(0xC9, 0xD3, 0xCF),
++                separator: Color32::from_rgb(0xDD, 0xE5, 0xE1),
++                row_alt: Color32::from_rgb(0xF1, 0xF5, 0xF3),
++                row_selected: Color32::from_rgb(0xDC, 0xE4, 0xE0),
++                pill_active_bg: Color32::from_rgb(0xDC, 0xE4, 0xE0),
++                clip_bar_bg: Color32::from_rgb(0xDC, 0xE4, 0xE0),
+                 control_surface: Color32::from_rgb(218, 218, 218),
+                 control_well: Color32::from_rgb(196, 196, 196),
+                 control_border: Color32::from_rgb(150, 150, 150),
+@@ -315,19 +320,19 @@ impl Tokens {
+                 slider_disabled_knob: Color32::from_gray(140),
+                 button_hover: Color32::from_gray(210),
+                 button_border: Color32::from_gray(170),
+-                icon_active: Color32::from_rgb(34, 34, 34),
++                icon_active: Color32::from_rgb(0x0B, 0x12, 0x10),
+                 caption_track_bg: Color32::from_rgb(222, 215, 233),
+                 scroll_thumb: Color32::from_gray(150),
+                 scroll_thumb_hover: Color32::from_gray(130),
+                 vertical_scroll_thumb: Color32::from_gray(150),
+                 disabled_clip_bg: Color32::from_gray(190),
+                 in_out_shade: Color32::from_gray(185),
+-                tl_bg: Color32::from_rgb(210, 210, 210),
+-                tl_track_bg: Color32::from_rgb(222, 222, 222),
+-                tl_track_bg_alt: Color32::from_rgb(228, 228, 228),
+-                tl_header_bg: Color32::from_rgb(214, 214, 214),
+-                tl_ruler_bg: Color32::from_rgb(226, 226, 226),
+-                tl_ruler_text: Color32::from_rgb(80, 80, 80),
++                tl_bg: Color32::from_rgb(0xEE, 0xF2, 0xF0),
++                tl_track_bg: Color32::from_rgb(0xF8, 0xFA, 0xF9),
++                tl_track_bg_alt: Color32::from_rgb(0xF1, 0xF5, 0xF3),
++                tl_header_bg: Color32::from_rgb(0xF8, 0xFA, 0xF9),
++                tl_ruler_bg: Color32::from_rgb(0xF8, 0xFA, 0xF9),
++                tl_ruler_text: Color32::from_rgb(0x3C, 0x4B, 0x46),
+                 ..dark
+             },
+         }
+@@ -544,8 +549,8 @@ pub fn apply_visuals(ctx: &egui::Context, t: &Tokens) {
+     v.selection.stroke = Stroke::new(1.0, Color32::WHITE);
+     v.hyperlink_color = t.accent;
+     v.window_stroke = Stroke::new(1.0, t.field_border);
+-    v.window_corner_radius = egui::CornerRadius::same(6);
+-    v.menu_corner_radius = egui::CornerRadius::same(6);
++    v.window_corner_radius = egui::CornerRadius::same(14);
++    v.menu_corner_radius = egui::CornerRadius::same(12);
+     v.popup_shadow = egui::epaint::Shadow { offset: [0, 4], blur: 16, spread: 0, color: Color32::from_black_alpha(140) };
+     v.window_shadow = v.popup_shadow;
+     for w in [&mut v.widgets.noninteractive, &mut v.widgets.inactive, &mut v.widgets.hovered, &mut v.widgets.active, &mut v.widgets.open] {

@@ -105,6 +105,14 @@ export default function DubbingPage() {
 
   useEffect(() => () => stopPolling(), [stopPolling])
 
+  /* ?source=&target= from the dashboard's quick-dub card */
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search)
+    const src = q.get('source'); const tgt = q.get('target')
+    if (src && SOURCE_LANGS('').some(o => o.value === src)) setSourceLang(src)
+    if (tgt && TARGET_LANGS.some(o => o.value === tgt)) setTargetLang(tgt)
+  }, [])
+
   /* Load voices + job history */
   useEffect(() => {
     dubbingApi.voices().then(r => setVoices(r.data)).catch(() => {})
@@ -287,15 +295,15 @@ export default function DubbingPage() {
 
               {error && (
                 <div className="flex items-center gap-2 mt-5 text-sm rounded-xl px-4 py-3"
-                  style={{ background: 'rgba(255,60,60,0.08)', border: '1px solid rgba(255,60,60,0.25)', color: '#ff8a8a' }}>
+                  style={{ background: 'rgba(var(--accent-rgb),0.08)', border: '1px solid rgba(var(--accent-rgb),0.25)', color: 'var(--accent)' }}>
                   <AlertCircle className="h-4 w-4 shrink-0" /> {error}
                 </div>
               )}
 
               <button onClick={startDubbing}
                 className="w-full mt-6 flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold transition-all"
-                style={{ background: pendingFile ? 'linear-gradient(90deg, var(--accent-hover), var(--accent))' : 'rgba(var(--fg-rgb),0.06)',
-                         color: pendingFile ? 'var(--primary-foreground)' : 'rgba(var(--fg-rgb),0.4)',
+                style={{ background: pendingFile ? 'var(--accent-solid)' : 'rgba(var(--fg-rgb),0.06)',
+                         color: pendingFile ? 'var(--on-accent)' : 'rgba(var(--fg-rgb),0.4)',
                          boxShadow: pendingFile ? '0 0 24px rgba(var(--accent-rgb),0.25)' : 'none' }}>
                 <AudioLines className="h-4 w-4" /> {t('dub_start')}
               </button>
@@ -313,7 +321,7 @@ export default function DubbingPage() {
               <p className="text-[var(--text-primary)] font-medium text-lg">{t('dub_processing')}</p>
               <p className="text-sm mt-2 max-w-md" style={{ color: 'rgba(var(--fg-rgb),0.45)' }}>{t('dub_processing_hint')}</p>
               <div className="w-full max-w-md mt-8 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(var(--fg-rgb),0.08)' }}>
-                <motion.div className="h-full" style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))' }}
+                <motion.div className="h-full" style={{ background: 'var(--accent-solid)' }}
                   animate={{ width: `${progress}%` }} transition={{ ease: 'easeOut' }} />
               </div>
               <p className="text-xs mt-2" style={{ color: 'rgba(var(--fg-rgb),0.35)' }}>{progress}%</p>
@@ -353,7 +361,7 @@ export default function DubbingPage() {
                 )}
                 <button onClick={reset}
                   className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ml-auto"
-                  style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))', color: 'var(--primary-foreground)' }}>
+                  style={{ background: 'var(--accent-solid)', color: 'var(--on-accent)' }}>
                   <Plus className="h-4 w-4" /> {t('dub_new')}
                 </button>
               </div>
@@ -422,10 +430,10 @@ function JobList({ jobs, t, onOpen, onDelete }: {
 
 function StatusBadge({ status, t }: { status: DubJob['status']; t: (k: any) => string }) { // eslint-disable-line @typescript-eslint/no-explicit-any
   const map: Record<DubJob['status'], { label: string; color: string; bg: string }> = {
-    pending:    { label: '…',           color: '#ffd27a', bg: 'rgba(255,180,0,0.12)' },
-    processing: { label: t('dub_processing'), color: '#7ad0ff', bg: 'rgba(var(--accent-rgb),0.12)' },
-    completed:  { label: '✓',           color: '#7affb0', bg: 'rgba(0,255,140,0.10)' },
-    failed:     { label: '✕',           color: '#ff8a8a', bg: 'rgba(255,60,60,0.12)' },
+    pending:    { label: '…',           color: 'var(--text-secondary)', bg: 'rgba(var(--fg-rgb),0.12)' },
+    processing: { label: t('dub_processing'), color: 'var(--text-primary)', bg: 'rgba(var(--accent-rgb),0.12)' },
+    completed:  { label: '✓',           color: 'var(--accent)', bg: 'rgba(var(--accent-rgb),0.10)' },
+    failed:     { label: '✕',           color: 'var(--accent)', bg: 'rgba(var(--accent-rgb),0.12)' },
   }
   const s = map[status]
   return (

@@ -17,7 +17,7 @@ import { ScrollReveal } from '@/components/marketing/ScrollReveal'
 
 export default function HomePage() {
   return (
-    <div style={{ background: 'var(--bg-0)', color: 'var(--text-primary)', overflowX: 'hidden' }}>
+    <div className="noir-app noir-page"><div className="noir-beams" aria-hidden="true" />
       <LandingNav />
       <main>
         <Hero />

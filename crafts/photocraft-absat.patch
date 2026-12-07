@@ -1,0 +1,399 @@
+diff --git a/apps/photocraft-web/Cargo.toml b/apps/photocraft-web/Cargo.toml
+index 8171db5..a275018 100644
+--- a/apps/photocraft-web/Cargo.toml
++++ b/apps/photocraft-web/Cargo.toml
+@@ -36,7 +36,7 @@ rfd = { workspace = true }
+ wasm-bindgen = "0.2"
+ wasm-bindgen-futures = "0.4"
+ js-sys = "0.3"
+-web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "DomRect", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Storage", "Event", "EventTarget", "MouseEvent", "PointerEvent", "BeforeUnloadEvent", "AbortController", "AbortSignal", "DomException", "Response", "IdbFactory", "IdbOpenDbRequest", "IdbDatabase", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore", "IdbCursor", "IdbCursorWithValue", "RequestInit", "RequestMode", "Navigator", "ErrorEvent", "PromiseRejectionEvent"] }
++web-sys = { version = "0.3", features = ["Window", "Document", "Element", "HtmlElement", "HtmlCanvasElement", "DomRect", "HtmlAnchorElement", "Blob", "BlobPropertyBag", "Url", "Location", "CssStyleDeclaration", "Storage", "Event", "EventTarget", "MouseEvent", "PointerEvent", "BeforeUnloadEvent", "AbortController", "AbortSignal", "DomException", "Response", "IdbFactory", "IdbOpenDbRequest", "IdbDatabase", "IdbRequest", "IdbTransaction", "IdbTransactionMode", "IdbObjectStore", "IdbCursor", "IdbCursorWithValue", "RequestInit", "RequestMode", "Navigator", "ErrorEvent", "PromiseRejectionEvent", "MessageEvent", "UrlSearchParams"] }
+ 
+ [dev-dependencies]
+ photocraft-paint = { workspace = true }
+diff --git a/apps/photocraft-web/src/host.rs b/apps/photocraft-web/src/host.rs
+new file mode 100644
+index 0000000..f3a0f5b
+--- /dev/null
++++ b/apps/photocraft-web/src/host.rs
+@@ -0,0 +1,84 @@
++//! Host mode for Absat: with `?host=parent`, a same-origin page that frames PhotoCraft in an
++//! `<iframe>` sends it files to open and receives what it saves, over `postMessage`, in place
++//! of the browser's file picker downloads. The messages follow FilmCraft's host contract with a
++//! `photocraft:` prefix:
++//!
++//! - `photocraft:ready` once the app runs and listens.
++//! - `photocraft:open` (from the host): `{ name, bytes }` (a `Uint8Array`), opened like a
++//!   dropped file.
++//! - `photocraft:save` (to the host): `{ name, bytes }` for every file PhotoCraft would
++//!   otherwise download (saved documents and exports alike).
++//!
++//! Without a parent, or with a parent on another origin, there is no bridge: the normal app.
++
++use std::sync::PoisonError;
++
++use wasm_bindgen::JsCast as _;
++use wasm_bindgen::JsValue;
++
++/// The window's parent when PhotoCraft is framed with `?host=parent` by a page of its own origin.
++fn parent() -> Option<web_sys::Window> {
++    let window = web_sys::window()?;
++    let search = window.location().search().ok()?;
++    if !web_sys::UrlSearchParams::new_with_str(&search).ok()?.get("host").is_some_and(|h| h == "parent") {
++        return None;
++    }
++    let parent = window.parent().ok().flatten()?;
++    // Reading the parent's origin throws for a cross-origin parent: no bridge then.
++    let own = window.location().origin().ok()?;
++    let theirs = parent.location().origin().ok()?;
++    (own == theirs && !js_sys::Object::is(&parent, &window)).then_some(parent)
++}
++
++/// Whether a host page receives PhotoCraft's saves.
++pub fn active() -> bool {
++    parent().is_some()
++}
++
++fn post(kind: &str, fill: impl FnOnce(&js_sys::Object)) {
++    let (Some(window), Some(parent)) = (web_sys::window(), parent()) else { return };
++    let Ok(origin) = window.location().origin() else { return };
++    let message = js_sys::Object::new();
++    let _ = js_sys::Reflect::set(&message, &"type".into(), &JsValue::from_str(&format!("photocraft:{kind}")));
++    fill(&message);
++    let _ = parent.post_message(&message, &origin);
++}
++
++/// Tell the host PhotoCraft is running and listening.
++pub fn post_ready() {
++    post("ready", |_| {});
++}
++
++/// Hand a written file to the host.
++pub fn post_save(path: &str, bytes: &[u8]) -> Result<(), String> {
++    let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_else(|| "photocraft".into());
++    post("save", |message| {
++        let _ = js_sys::Reflect::set(message, &"name".into(), &JsValue::from_str(&name));
++        let _ = js_sys::Reflect::set(message, &"bytes".into(), &js_sys::Uint8Array::from(bytes));
++    });
++    Ok(())
++}
++
++/// Open the files the host sends through `inbox`, as dropped files are.
++pub fn listen(inbox: super::web::Inbox, ctx: egui::Context) {
++    let Some(window) = web_sys::window() else { return };
++    let Ok(own) = window.location().origin() else { return };
++    let on_message = wasm_bindgen::closure::Closure::<dyn FnMut(web_sys::MessageEvent)>::new(move |event: web_sys::MessageEvent| {
++        if event.origin() != own {
++            return;
++        }
++        let data = event.data();
++        let kind = js_sys::Reflect::get(&data, &"type".into()).ok().and_then(|v| v.as_string());
++        if kind.as_deref() != Some("photocraft:open") {
++            return;
++        }
++        let name = js_sys::Reflect::get(&data, &"name".into()).ok().and_then(|v| v.as_string()).unwrap_or_else(|| "document".into());
++        let Some(bytes) = js_sys::Reflect::get(&data, &"bytes".into()).ok().and_then(|v| v.dyn_into::<js_sys::Uint8Array>().ok()) else {
++            return;
++        };
++        inbox.lock().unwrap_or_else(PoisonError::into_inner).push((name, bytes.to_vec()));
++        ctx.request_repaint();
++    });
++    let _ = window.add_event_listener_with_callback("message", on_message.as_ref().unchecked_ref());
++    on_message.forget();
++}
+diff --git a/apps/photocraft-web/src/main.rs b/apps/photocraft-web/src/main.rs
+index 6084619..55ccfa1 100644
+--- a/apps/photocraft-web/src/main.rs
++++ b/apps/photocraft-web/src/main.rs
+@@ -27,6 +27,9 @@ mod preset_bridge;
+ #[cfg(target_arch = "wasm32")]
+ mod indexed_presets;
+ 
++#[cfg(target_arch = "wasm32")]
++mod host;
++
+ #[cfg(target_arch = "wasm32")]
+ mod web;
+ 
+diff --git a/apps/photocraft-web/src/web.rs b/apps/photocraft-web/src/web.rs
+index 2379204..5900530 100644
+--- a/apps/photocraft-web/src/web.rs
++++ b/apps/photocraft-web/src/web.rs
+@@ -16,7 +16,7 @@ use wasm_bindgen::JsCast as _;
+ 
+ use crate::preset_bridge::{ActionRecovery, SaveWarning};
+ 
+-type Inbox = Arc<Mutex<Vec<(String, Vec<u8>)>>>;
++pub(crate) type Inbox = Arc<Mutex<Vec<(String, Vec<u8>)>>>;
+ type PlaceInbox = photocraft_ui_egui::PlaceInbox;
+ 
+ /// Everything File › Open reads: PhotoCraft, Photoshop, OpenRaster, Krita and Affinity documents, flat images, and
+@@ -95,7 +95,9 @@ pub fn start() {
+                 canvas,
+                 options,
+                 Box::new(move |cc| {
+-                    PhotocraftApp::setup_context(&cc.egui_ctx, AppTheme::pro());
++                    // Absat opens the studio in its own appearance: `?theme=light` or dark (Noir).
++                    let start_theme = if query_param("theme").as_deref() == Some("light") { AppTheme::pro_light() } else { AppTheme::pro_medium() };
++                    PhotocraftApp::setup_context(&cc.egui_ctx, start_theme.clone());
+                     let inbox: Inbox = Arc::default();
+                     let place_inbox: PlaceInbox = Arc::default();
+                     let served: Served = Arc::default();
+@@ -105,7 +107,7 @@ pub fn start() {
+                     preset_warnings.extend(warnings);
+                     let drag = listen_drag(&pen_target);
+                     let mut services = services(inbox.clone(), place_inbox.clone(), drag_pos_service(pen_target.clone(), drag));
+-                    let mut initial = Some(load_initial_preferences(&presets, database.is_some() && !session.actions().list.actions().is_empty()));
++                    let mut initial = Some(with_query_language(load_initial_preferences(&presets, database.is_some() && !session.actions().list.actions().is_empty())));
+                     services.load_prefs = Some(Box::new(move || initial.take().unwrap_or_else(stored_preferences)));
+                     let mut app = PhotocraftApp::with_context(cc.egui_ctx.clone(), session, services);
+                     if !preset_warnings.is_empty() {
+@@ -118,7 +120,8 @@ pub fn start() {
+                         );
+                     }
+                     listen_pen(&pen_target, app.stylus.feed.clone());
+-                    app.set_theme(&cc.egui_ctx, AppTheme::pro());
++                    app.set_theme(&cc.egui_ctx, start_theme);
++                    crate::host::listen(inbox.clone(), cc.egui_ctx.clone());
+                     if let Some(rs) = cc.wgpu_render_state.clone()
+                         && !force_cpu
+                     {
+@@ -142,6 +145,9 @@ pub fn start() {
+                 }),
+             )
+             .await;
++        if result.is_ok() {
++            crate::host::post_ready();
++        }
+         if let Some(el) = document.get_element_by_id("photocraft_loading") {
+             match result {
+                 Ok(()) => el.remove(),
+@@ -296,6 +302,11 @@ fn show_stopped(trap_message: &str) {
+     }
+ }
+ 
++/// A query parameter's value (`?theme=light`), if the page has it.
++fn query_param(name: &str) -> Option<String> {
++    web_sys::UrlSearchParams::new_with_str(&query()).ok().and_then(|p| p.get(name))
++}
++
+ fn query() -> String {
+     web_sys::window().and_then(|w| w.location().search().ok()).unwrap_or_default()
+ }
+@@ -595,7 +606,8 @@ fn services(inbox: Inbox, place_inbox: PlaceInbox, cursor_pos: photocraft_ui_egu
+                 reply.send(Some(FileDialogAnswer::SaveTo(name)));
+             }
+         })),
+-        write: Some(Box::new(|path: &str, bytes: &[u8]| download(path, bytes))),
++        // Absat's host page (`?host=parent`) receives saves instead of the browser's downloads.
++        write: Some(Box::new(|path: &str, bytes: &[u8]| if crate::host::active() { crate::host::post_save(path, bytes) } else { download(path, bytes) })),
+         // A download may be cancelled and never reports back: it doesn't save the document.
+         write_unconfirmed: true,
+         inbox: Some(inbox),
+@@ -615,6 +627,26 @@ fn local_storage() -> Option<web_sys::Storage> {
+     web_sys::window()?.local_storage().ok().flatten()
+ }
+ 
++/// The preferences with Absat's `?lang=ar|fr|en` and `?theme=light|dark`, when the page has them.
++fn with_query_language(prefs: Option<String>) -> Option<String> {
++    let lang = query_param("lang").filter(|l| matches!(l.as_str(), "ar" | "fr" | "en"));
++    let mode = query_param("theme").filter(|m| m == "light" || m == "dark");
++    if lang.is_none() && mode.is_none() {
++        return prefs;
++    }
++    let mut value: serde_json::Value = prefs.as_deref().and_then(|text| serde_json::from_str(text).ok()).filter(serde_json::Value::is_object).unwrap_or_else(|| serde_json::json!({}));
++    if !value.get("interface").is_some_and(serde_json::Value::is_object) {
++        value["interface"] = serde_json::json!({});
++    }
++    if let Some(lang) = lang {
++        value["interface"]["language"] = serde_json::Value::String(lang);
++    }
++    if let Some(mode) = mode {
++        value["interface"]["appearanceMode"] = serde_json::Value::String(mode);
++    }
++    Some(value.to_string())
++}
++
+ fn stored_preferences() -> Option<String> {
+     local_storage()?.get_item(PREFS_KEY).ok().flatten()
+ }
+diff --git a/crates/ui-egui/src/app/sizes.json b/crates/ui-egui/src/app/sizes.json
+index afa5f5a..ed39c01 100644
+--- a/crates/ui-egui/src/app/sizes.json
++++ b/crates/ui-egui/src/app/sizes.json
+@@ -1 +1 @@
+-{ "all": { "size.dock.column": 290 }, "compact": { "space.pad.dialog": 16, "typography.label.size": 12, "typography.mono.size": 12 }, "comfortable": { "space.pad.dialog": 24 } }
++{ "all": { "size.dock.column": 280, "space.gap.tight": 8, "radius.panel": 14, "radius.surface": 12, "radius.window": 16, "radius.control": 8, "radius.button": 999 }, "compact": { "space.pad.dialog": 16, "typography.label.size": 12, "typography.mono.size": 12 }, "comfortable": { "space.pad.dialog": 24 } }
+diff --git a/crates/ui-egui/src/theme.rs b/crates/ui-egui/src/theme.rs
+index 62d3e8b..87f1622 100644
+--- a/crates/ui-egui/src/theme.rs
++++ b/crates/ui-egui/src/theme.rs
+@@ -166,10 +166,67 @@ impl Default for AppTheme {
+ impl From<Palette> for AppTheme {
+     fn from(palette: Palette) -> Self {
+         let (id, _) = palette.theme();
+-        AppTheme { id: ThemeId::parse(id).unwrap_or_else(|_| ThemeId::suite_default()), tokens: Tokens::for_palette(palette), library: None }
++        // Absat: the default dark and light palettes draw the suite's controls with the Noir theme.
++        let library = matches!(palette, Palette::ProMedium | Palette::ProLight).then(noir_theme).flatten();
++        AppTheme { id: ThemeId::parse(id).unwrap_or_else(|_| ThemeId::suite_default()), tokens: Tokens::for_palette(palette), library }
+     }
+ }
+ 
++/// Absat's "Noir" suite theme: the suite default with green-black surfaces (white-green in the
++/// light mode) and one orange accent, so the docks, tabs and controls craft-ui draws match
++/// PhotoCraft's own Noir palettes. Built once.
++fn noir_theme() -> Option<Arc<ThemeDef>> {
++    use craft::theme::{ModePins, Pins, Rgba};
++    static NOIR: std::sync::LazyLock<Option<Arc<ThemeDef>>> = std::sync::LazyLock::new(|| {
++        let builtins = craft::theme::builtins();
++        let mut def = builtins.iter().find(|def| def.id.as_str() == "craft.artcraft").or_else(|| builtins.first())?.clone();
++        if let Ok(id) = ThemeId::parse("absat.noir") {
++            def.id = id;
++        }
++        def.name = "Absat Noir".to_owned();
++        def.seeds.accent = Rgba([0xFF, 0x6B, 0x2C, 0xFF]);
++        def.seeds.neutral = Rgba([0x1E, 0x29, 0x25, 0xFF]);
++        def.mode_seeds = Default::default();
++        let pins = |list: [(ColorToken, u32); 13]| -> Pins {
++            list.into_iter().map(|(token, c)| (token, Rgba([(c >> 16) as u8, (c >> 8) as u8, c as u8, 0xFF]))).collect()
++        };
++        let dark = pins([
++            (ColorToken::SurfaceBackground, 0x090D0C),
++            (ColorToken::SurfaceCanvas, 0x070A09),
++            (ColorToken::SurfaceChrome, 0x121A17),
++            (ColorToken::SurfacePanel, 0x121A17),
++            (ColorToken::SurfaceRaised, 0x18221E),
++            (ColorToken::SurfaceControl, 0x1C2622),
++            (ColorToken::SurfaceSunken, 0x0B1210),
++            (ColorToken::SurfaceKnob, 0x0B1210),
++            (ColorToken::LineBorder, 0x1F2A26),
++            (ColorToken::LineControlEdge, 0x2A3732),
++            (ColorToken::TextNormal, 0xEEF3F1),
++            (ColorToken::TextMuted, 0xB9C7C2),
++            (ColorToken::TextFaint, 0x71857E),
++        ]);
++        let light = pins([
++            (ColorToken::SurfaceBackground, 0xE3E9E6),
++            (ColorToken::SurfaceCanvas, 0xD5DDD9),
++            (ColorToken::SurfaceChrome, 0xF8FAF9),
++            (ColorToken::SurfacePanel, 0xF8FAF9),
++            (ColorToken::SurfaceRaised, 0xFFFFFF),
++            (ColorToken::SurfaceControl, 0xEEF2F0),
++            (ColorToken::SurfaceSunken, 0xFFFFFF),
++            (ColorToken::SurfaceKnob, 0xDCE4E0),
++            (ColorToken::LineBorder, 0xDDE5E1),
++            (ColorToken::LineControlEdge, 0xC9D3CF),
++            (ColorToken::TextNormal, 0x0B1210),
++            (ColorToken::TextMuted, 0x3C4B46),
++            (ColorToken::TextFaint, 0x6F807A),
++        ]);
++        def.pins = ModePins { light, dark };
++        def.high_contrast = Default::default();
++        Some(Arc::new(def))
++    });
++    NOIR.clone()
++}
++
+ macro_rules! palette_themes {
+     ($($name:ident => $variant:ident),+ $(,)?) => {
+         impl AppTheme {
+@@ -359,22 +416,32 @@ impl Tokens {
+             // Sampled from Photoshop 2026's default brightness (raw display values).
+             Palette::ProMedium => Tokens {
+                 dark: kind.is_dark(),
+-                chrome: Color32::from_rgb(83, 83, 83),
+-                dock: Color32::from_rgb(66, 66, 66),
+-                card: Color32::from_rgb(83, 83, 83),
+-                card_border: Color32::from_rgb(66, 66, 66),
+-                field: Color32::from_rgb(69, 69, 69),
+-                field_border: Color32::from_rgb(104, 104, 104),
+-                hover: Color32::from_rgb(98, 98, 98),
+-                pressed: Color32::from_rgb(112, 112, 112),
+-                text: Color32::from_rgb(238, 238, 238),
+-                text_dim: Color32::from_rgb(212, 212, 212),
+-                text_faint: Color32::from_rgb(160, 160, 160),
+-                icon: Color32::from_rgb(226, 226, 226),
+-                accent_soft: Color32::from_rgb(110, 110, 110),
+-                separator: Color32::from_rgb(62, 62, 62),
+-                tab_strip: Color32::from_rgb(74, 74, 74),
+-                row_selected: Color32::from_rgb(107, 107, 107),
++                chrome: Color32::from_rgb(0x09, 0x0D, 0x0C),
++                dock: Color32::from_rgb(0x09, 0x0D, 0x0C),
++                card: Color32::from_rgb(0x12, 0x1A, 0x17),
++                card_border: Color32::from_rgb(0x1F, 0x2A, 0x26),
++                field: Color32::from_rgb(0x0B, 0x12, 0x10),
++                field_border: Color32::from_rgb(0x2A, 0x37, 0x32),
++                hover: Color32::from_rgb(0x1C, 0x26, 0x22),
++                pressed: Color32::from_rgb(0x28, 0x35, 0x2F),
++                text: Color32::from_rgb(0xEE, 0xF3, 0xF1),
++                text_dim: Color32::from_rgb(0xB9, 0xC7, 0xC2),
++                text_faint: Color32::from_rgb(0x71, 0x85, 0x7E),
++                icon: Color32::from_rgb(0xC9, 0xD4, 0xD0),
++                accent_soft: Color32::from_rgb(0x24, 0x32, 0x2C),
++                separator: Color32::from_rgb(0x1F, 0x2A, 0x26),
++                tab_strip: Color32::from_rgb(0x12, 0x1A, 0x17),
++                row_selected: Color32::from_rgb(0x24, 0x32, 0x2C),
++                canvas: Color32::from_rgb(0x07, 0x0A, 0x09),
++                accent: Color32::from_rgb(0xFF, 0x6B, 0x2C),
++                accent_border: Color32::from_rgb(0xFF, 0x6B, 0x2C),
++                accent_text: Color32::from_rgb(0x0B, 0x12, 0x10),
++                primary_bg: Color32::from_rgb(0xFF, 0x6B, 0x2C),
++                primary_text: Color32::from_rgb(0x0B, 0x12, 0x10),
++                histogram_bg: Color32::from_rgb(0x0E, 0x15, 0x13),
++                radius_sm: 6.0,
++                radius: 10.0,
++                radius_lg: 16.0,
+                 ..Tokens::for_palette(Palette::Pro)
+             },
+             // Photoshop's medium-light brightness: #B8B8B8 panels, dark text, a mid-grey canvas.
+@@ -404,25 +471,33 @@ impl Tokens {
+             // Photoshop's lightest brightness: #F0F0F0 panels, dark text, a light-grey canvas.
+             Palette::ProLight => Tokens {
+                 dark: kind.is_dark(),
+-                chrome: Color32::from_rgb(240, 240, 240),
+-                canvas: Color32::from_rgb(214, 214, 214),
+-                dock: Color32::from_rgb(226, 226, 226),
+-                card: Color32::from_rgb(240, 240, 240),
+-                card_border: Color32::from_rgb(214, 214, 214),
++                chrome: Color32::from_rgb(0xE3, 0xE9, 0xE6),
++                canvas: Color32::from_rgb(0xD5, 0xDD, 0xD9),
++                dock: Color32::from_rgb(0xE3, 0xE9, 0xE6),
++                card: Color32::from_rgb(0xF8, 0xFA, 0xF9),
++                card_border: Color32::from_rgb(0xDD, 0xE5, 0xE1),
+                 field: Color32::WHITE,
+-                field_border: Color32::from_rgb(186, 186, 186),
+-                hover: Color32::from_rgb(226, 226, 226),
+-                pressed: Color32::from_rgb(206, 206, 206),
+-                text: Color32::from_rgb(20, 20, 20),
+-                text_dim: Color32::from_rgb(64, 64, 64),
+-                text_faint: Color32::from_rgb(120, 120, 120),
+-                icon: Color32::from_rgb(46, 46, 46),
+-                accent_soft: Color32::from_rgb(214, 214, 214),
+-                accent_text: Color32::from_rgb(16, 98, 196),
+-                separator: Color32::from_rgb(214, 214, 214),
++                field_border: Color32::from_rgb(0xC9, 0xD3, 0xCF),
++                hover: Color32::from_rgb(0xEA, 0xF0, 0xED),
++                pressed: Color32::from_rgb(0xDC, 0xE4, 0xE0),
++                text: Color32::from_rgb(0x0B, 0x12, 0x10),
++                text_dim: Color32::from_rgb(0x3C, 0x4B, 0x46),
++                text_faint: Color32::from_rgb(0x6F, 0x80, 0x7A),
++                icon: Color32::from_rgb(0x26, 0x33, 0x2E),
++                accent_soft: Color32::from_rgb(0xDC, 0xE4, 0xE0),
++                accent_text: Color32::from_rgb(0x0B, 0x12, 0x10),
++                separator: Color32::from_rgb(0xDD, 0xE5, 0xE1),
+                 shadow: Color32::from_black_alpha(50),
+-                tab_strip: Color32::from_rgb(226, 226, 226),
+-                row_selected: Color32::from_rgb(204, 204, 204),
++                tab_strip: Color32::from_rgb(0xEE, 0xF2, 0xF0),
++                row_selected: Color32::from_rgb(0xDC, 0xE4, 0xE0),
++                accent: Color32::from_rgb(0xFF, 0x6B, 0x2C),
++                accent_border: Color32::from_rgb(0xE8, 0x55, 0x1A),
++                primary_bg: Color32::from_rgb(0xFF, 0x6B, 0x2C),
++                primary_text: Color32::from_rgb(0x0B, 0x12, 0x10),
++                histogram_bg: Color32::from_rgb(0xEE, 0xF2, 0xF0),
++                radius_sm: 6.0,
++                radius: 10.0,
++                radius_lg: 16.0,
+                 ..Tokens::for_palette(Palette::Pro)
+             },
+             Palette::Pro => Tokens {

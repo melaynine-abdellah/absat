@@ -21,7 +21,7 @@ interface TextOverlay { id: string; text: string; position: 'top' | 'center' | '
 interface AudioTrack  { id: string; name: string; volume: number }
 
 const DEMO_OVERLAYS: TextOverlay[] = [
-  { id: '1', text: 'عنوان الخبر العاجل', position: 'top',    color: '#156D9E' },
+  { id: '1', text: 'عنوان الخبر العاجل', position: 'top',    color: 'var(--accent)' },
   { id: '2', text: 'تقرير إخباري',         position: 'bottom', color: '#F0F0F4' },
 ]
 

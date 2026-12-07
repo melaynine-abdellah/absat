@@ -44,7 +44,7 @@ function StepPill({
         className="flex items-center gap-2 px-5 py-2.5 rounded-full border text-sm font-light tracking-wide transition-all"
         style={{
           borderColor: current ? 'rgba(var(--accent-rgb),0.6)' : active ? 'rgba(var(--fg-rgb),0.12)' : 'rgba(var(--fg-rgb),0.07)',
-          background:  current ? 'rgba(0,40,80,0.85)'  : active ? 'rgba(0,20,40,0.7)'       : 'rgba(0,10,20,0.5)',
+          background:  current ? 'rgba(9,13,12,0.85)'  : active ? 'rgba(9,13,12,0.7)'       : 'rgba(9,13,12,0.5)',
           color:       active  ? 'rgba(var(--fg-rgb),0.90)' : 'rgba(var(--fg-rgb),0.60)',
           boxShadow:   current ? '0 0 20px rgba(var(--accent-rgb),0.15)' : 'none',
         }}
