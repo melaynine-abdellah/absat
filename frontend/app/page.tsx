@@ -28,18 +28,12 @@ export default function HomePage() {
         <ScrollReveal>
           <FeatureGrid />
         </ScrollReveal>
-        <ScrollReveal>
-          <HowItWorks />
-        </ScrollReveal>
+        <HowItWorks />
         <ScrollReveal>
           <ContentTypes />
         </ScrollReveal>
-        <ScrollReveal>
-          <Templates />
-        </ScrollReveal>
-        <ScrollReveal>
-          <Showcase />
-        </ScrollReveal>
+        <Templates />
+        <Showcase />
         <ScrollReveal>
           <Comparison />
         </ScrollReveal>
@@ -49,13 +43,9 @@ export default function HomePage() {
         <ScrollReveal>
           <FAQ />
         </ScrollReveal>
-        <ScrollReveal y={24} amount={0.24}>
-          <CTABand />
-        </ScrollReveal>
+        <CTABand />
       </main>
-      <ScrollReveal y={18} amount={0.18}>
-        <LandingFooter />
-      </ScrollReveal>
+      <LandingFooter />
     </div>
   )
 }

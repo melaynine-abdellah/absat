@@ -1943,3 +1943,13 @@ html.lang-ar .noir-serif { font-family: inherit; font-style: normal; color: var(
 /* Tool pages scroll the document itself */
 .noir-app.noir-page { overflow: visible; overflow-x: clip; }
 .noir-app.noir-page > :not(.noir-beams) { position: relative; z-index: 1; }
+
+/* Isometric line drawings (landing feature grid) */
+:root { --iso-line: rgba(20, 28, 25, 0.42); --iso-fill: var(--bg-0); }
+.dark { --iso-line: rgba(255, 255, 255, 0.42); }
+
+/* Template previews stay grey until hovered */
+.tpl-gray { filter: grayscale(1); transition: filter .4s ease; }
+.tpl-card:hover .tpl-gray { filter: grayscale(0); }
+.foot-link { color: var(--text-primary); transition: color .2s; }
+.foot-link:hover { color: var(--accent); }
