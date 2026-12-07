@@ -117,12 +117,12 @@ export function TopBar({
   }
 
   return (
-    <header className="relative z-30 flex flex-wrap items-center gap-x-4 gap-y-3 px-3 sm:px-6 pt-5 pb-4 shrink-0">
+    <header className="relative z-30 flex flex-wrap items-center gap-x-4 gap-y-3 px-3 sm:px-6 pt-3 pb-3 shrink-0">
       {/* Title block — large, light display type */}
       {(title || subtitle) && (
         <div className="shrink-0 min-w-0">
           {title && (
-            <h1 className="noir-display text-[28px] sm:text-[38px] text-[var(--text-primary)]">{title}</h1>
+            <h1 className="noir-display text-[24px] sm:text-[30px] text-[var(--text-primary)]">{title}</h1>
           )}
           {subtitle && (
             <p className="text-[13px] text-[var(--text-muted)] mt-1.5 leading-tight">{subtitle}</p>
@@ -132,8 +132,8 @@ export function TopBar({
 
       {/* Search pill */}
       {showSearch && (
-        <div className="flex-1 min-w-[220px] max-w-[520px] md:ms-4" role="search">
-          <label className="flex items-center gap-2.5 h-12 rounded-full px-4"
+        <div className="flex-1 min-w-[220px] max-w-[440px] md:ms-4" role="search">
+          <label className="flex items-center gap-2.5 h-10 rounded-full px-4"
             style={{ background: 'var(--panel-bg)', border: '1px solid var(--panel-border)', backdropFilter: 'blur(16px)' }}>
             <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
             <input

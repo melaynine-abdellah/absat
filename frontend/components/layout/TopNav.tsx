@@ -150,7 +150,7 @@ export function TopNav() {
         </button>
 
         <button onClick={() => go('/workspace')} aria-label="Absat — accueil" className="flex items-center shrink-0">
-          <Logo height={34} priority />
+          <Logo height={28} priority />
         </button>
 
         {/* Pill navigation (desktop) */}
@@ -219,7 +219,7 @@ export function TopNav() {
             <span className="noir-avatar" aria-hidden="true">{initials}</span>
             <span className="hidden md:block text-start leading-tight">
               <span className="block text-[11px]" style={{ color: 'var(--text-muted)' }}>{handle}</span>
-              <span className="block text-[14px]">{user?.full_name ?? t('account')}</span>
+              <span className="block text-[13px]">{user?.full_name ?? t('account')}</span>
             </span>
             <ChevronDown className="h-4 w-4 hidden md:block" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
           </button>

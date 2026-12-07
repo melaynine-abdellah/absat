@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import './globals.css'
 import localFont from "next/font/local";
-import { Outfit } from "next/font/google";
+import { Outfit, Instrument_Serif } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { NavigationProgress } from '@/components/NavigationProgress'
 import { LangProvider } from '@/lib/i18n'
@@ -14,6 +14,14 @@ const alakhbar = localFont({
     { path: '../public/fonts/Alakhbar-Heavy.ttf',   weight: '900', style: 'normal' },
   ],
   variable: '--font-sans',
+  display: 'swap',
+});
+
+const serif = Instrument_Serif({
+  subsets: ['latin', 'latin-ext'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-serif',
   display: 'swap',
 });
 
@@ -35,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" className={cn("font-sans", alakhbar.variable, outfit.variable)} suppressHydrationWarning>
+    <html lang="fr" className={cn("font-sans", alakhbar.variable, outfit.variable, serif.variable)} suppressHydrationWarning>
       <head>
         {/* Runs synchronously before paint — eliminates language flash */}
         <script dangerouslySetInnerHTML={{ __html: `

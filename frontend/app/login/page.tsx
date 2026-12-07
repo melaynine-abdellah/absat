@@ -86,147 +86,71 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-dvh flex" style={{ background: 'var(--background)' }}>
+    <div className="noir-app min-h-dvh flex flex-col">
+      <div className="noir-beams" aria-hidden="true" />
 
-      {/* ── BRAND WALL (decorative, lg+) ─────────────────────────────────
-          Always a deep brand-blue gradient in both themes, so the EBSAT
-          identity reads strongly. Uses the white logo + white text. */}
-      <aside
-        className="hidden lg:flex flex-col justify-between w-[44%] shrink-0 relative overflow-hidden px-14 py-12"
-        style={{ background: 'linear-gradient(155deg, #0a2f42 0%, #0d4361 45%, #11597f 100%)' }}
-        aria-hidden="true"
-      >
-        {/* Ambient light */}
-        <div
-          className="absolute -top-40 -end-24 w-96 h-96 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(157,211,238,0.18) 0%, transparent 70%)' }}
-        />
-        <div
-          className="absolute -bottom-20 -start-16 w-80 h-80 rounded-full pointer-events-none"
-          style={{ background: 'radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%)' }}
-        />
-        {/* Subtle grid texture */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-[0.04]"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)',
-            backgroundSize: '44px 44px',
-          }}
-        />
-
-        {/* Logo (white mark, always) */}
-        <motion.div
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="relative"
-        >
-          <img src="/SVG/logo-dark.svg" alt="" width={128} height={72} className="object-contain" />
-        </motion.div>
-
-        {/* Headline + features */}
-        <div className="relative space-y-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.25 }}
-          >
-            <h1 className="text-[3rem] font-black leading-[1.04] tracking-tight mb-5" style={{ color: '#F4FAFF' }}>
-              {t('auth_line1')}<br />
-              <span style={{ color: '#AED8F0' }}>{t('auth_accent')}</span>{' '}
-              {t('auth_line2')}
-            </h1>
-            <p className="text-sm leading-relaxed max-w-sm" style={{ color: 'rgba(244,250,255,0.78)' }}>
-              {t('auth_desc')}
-            </p>
-          </motion.div>
-
-          <motion.ul className="space-y-3.5" variants={containerVariants} initial="hidden" animate="visible">
-            {FEATURES.map(({ icon: Icon, key }) => (
-              <motion.li key={key} variants={featureVariants} className="flex items-center gap-3.5">
-                <span
-                  className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
-                  style={{ background: 'rgba(255,255,255,0.10)', border: '1px solid rgba(255,255,255,0.18)' }}
-                >
-                  <Icon className="h-4 w-4" />
-                </span>
-                <span className="text-sm" style={{ color: 'rgba(244,250,255,0.88)' }}>{t(key)}</span>
-              </motion.li>
-            ))}
-          </motion.ul>
+      {/* Top row */}
+      <header className="relative z-10 flex items-center gap-3 px-5 sm:px-10 pt-6">
+        <Logo height={30} priority />
+        <span className="flex-1" />
+        <ModeToggle className="noir-round-toggle" />
+        <div role="group" aria-label="Language selection" className="noir-lang flex">
+          {(['fr', 'ar'] as const).map((l) => (
+            <button key={l} onClick={() => setLang(l)} aria-label={l === 'fr' ? 'Français' : 'العربية'} aria-pressed={lang === l}
+              className={lang === l ? 'is-active' : ''}>
+              {l === 'fr' ? 'FR' : 'ع'}
+            </button>
+          ))}
         </div>
+      </header>
 
-        {/* Tagline */}
-        <motion.div
-          className="relative"
-          initial={{ scaleX: 0, opacity: 0 }}
-          animate={{ scaleX: 1, opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.6, ease: [0.4, 0, 0.2, 1] }}
-          style={{ transformOrigin: 'left' }}
-        >
-          <div className="h-px w-full" style={{ background: 'linear-gradient(to right, rgba(255,255,255,0.5), transparent)' }} />
-          <p className="text-[11px] mt-3 tracking-[0.2em] uppercase" style={{ color: 'rgba(244,250,255,0.55)' }}>
-            {t('auth_tagline')}
-          </p>
-        </motion.div>
-      </aside>
-
-      {/* ── FORM PANEL ───────────────────────────────────────────────────── */}
-      <motion.main
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-        className="flex-1 flex items-center justify-center px-6 sm:px-10 py-10"
-      >
-        <div className="w-full max-w-sm">
-
-          {/* Top row: theme + language toggles */}
-          <div className="flex items-center justify-between mb-8">
-            {/* Mobile logo (theme-aware) */}
-            <div className="lg:hidden">
-              <Logo height={30} priority />
-            </div>
-            <div className="flex items-center gap-2 ms-auto">
-              <ModeToggle />
-              <div
-                role="group"
-                aria-label="Language selection"
-                className="flex items-center rounded-full overflow-hidden"
-                style={{ border: '1px solid var(--border-default)', background: 'var(--bg-3)' }}
-              >
-                {(['fr', 'ar'] as const).map((l) => (
-                  <button
-                    key={l}
-                    onClick={() => setLang(l)}
-                    aria-label={l === 'fr' ? 'Français' : 'العربية'}
-                    aria-pressed={lang === l}
-                    className="px-3.5 py-2 text-xs font-semibold transition-all min-h-[40px]"
-                    style={{
-                      color:      lang === l ? 'var(--accent)' : 'var(--text-secondary)',
-                      background: lang === l ? 'var(--accent-dim)' : 'transparent',
-                      borderInlineEnd: l === 'fr' ? '1px solid var(--border-subtle)' : undefined,
-                    }}
-                  >
-                    {l === 'fr' ? 'FR' : 'ع'}
-                  </button>
-                ))}
-              </div>
-            </div>
+      <main className="relative z-10 flex-1 grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,400px)] gap-10 lg:gap-16 items-center px-5 sm:px-10 lg:px-16 py-10 max-w-[1400px] w-full mx-auto">
+        {/* ── Editorial side ── */}
+        <motion.section initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}
+          className="hidden lg:flex flex-col gap-10" aria-hidden="true">
+          <div>
+            <span className="noir-tag mb-6">{t('lp_hero_badge')}</span>
+            <h1 className="noir-display text-[48px] xl:text-[56px] mt-4">
+              {t('auth_line1')}<br />
+              <span className="noir-serif">{t('auth_accent')}</span> {t('auth_line2')}
+            </h1>
+            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-[var(--text-secondary)]">{t('auth_desc')}</p>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-          >
-            <span className="eyebrow mb-5">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> {t('lp_hero_badge')}
-            </span>
-            <h2 className="text-4xl font-black mb-2 tracking-tight" style={{ color: 'var(--text-primary)' }}>
-              {t('auth_welcome')}
-            </h2>
-            <p className="text-sm mb-8" style={{ color: 'var(--text-muted)' }}>{t('auth_subtitle')}</p>
+          {/* Three template cards — the middle one lit, as in the reference */}
+          <div className="flex items-end gap-4">
+            {[
+              { ar: 'عاجل', title: 'الحكومة تعلن خطة جديدة', bg: 'linear-gradient(160deg,#2B2F2D,#111514)', lit: false },
+              { ar: 'تصريح', title: '«سنواصل الإصلاح حتى النهاية»', bg: 'linear-gradient(160deg,#2A3532,#0E1513)', lit: true },
+              { ar: 'ضيف', title: 'اسم الضيف — صفته', bg: 'linear-gradient(160deg,#252B29,#0F1312)', lit: false },
+            ].map((c, i) => (
+              <motion.div key={i} variants={featureVariants} initial="hidden" animate="visible" transition={{ delay: 0.2 + i * 0.1 }}
+                className="flex-1 rounded-[22px] p-4 flex flex-col gap-3"
+                style={{
+                  background: 'var(--panel-bg)', border: '1px solid var(--panel-border)',
+                  boxShadow: c.lit ? '0 30px 70px -34px rgba(255,107,44,.45)' : undefined,
+                  transform: c.lit ? 'translateY(-14px)' : undefined,
+                }}>
+                <div className="h-[120px] rounded-[12px] p-3.5 flex flex-col justify-end items-start gap-2" dir="rtl"
+                  style={{ background: c.bg, fontFamily: 'Alakhbar, var(--font-ui)', color: '#fff' }}>
+                  <span className="rounded-md px-2.5 py-0.5 text-[12px] font-bold" style={{ background: c.lit ? 'var(--accent-solid)' : '#EEF3F1', color: '#0B1210' }}>{c.ar}</span>
+                  <span className="text-[15px] font-bold leading-snug">{c.title}</span>
+                </div>
+                <div className="flex gap-1.5 flex-wrap">
+                  {FEATURES.slice(i, i + 2).map(({ key }) => (
+                    <span key={key} className="noir-tag">{t(key)}</span>
+                  ))}
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.section>
+
+        {/* ── Form card ── */}
+        <motion.section initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.1 }}
+          className="noir-panel w-full max-w-[400px] mx-auto p-6 sm:p-8">
+          <h2 className="noir-display text-[30px]">{t('auth_welcome')}</h2>
+          <p className="text-[14px] mt-2 mb-8 text-[var(--text-muted)]">{t('auth_subtitle')}</p>
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate aria-label="Sign in form">
               {/* Email */}
@@ -342,16 +266,14 @@ export default function LoginPage() {
               </div>
 
               {/* Submit */}
-              <Button type="submit" variant="gradient" size="lg" className="w-full" loading={isSubmitting}>
+              <Button type="submit" variant="accent" size="lg" className="w-full" loading={isSubmitting}>
                 {t('auth_sign_in')}
                 {!isSubmitting && <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />}
               </Button>
             </form>
-
             {/* Demo credentials hint */}
             <div
-              className="mt-8 p-4 rounded-2xl"
-              style={{ background: 'var(--bg-2)', border: '1px solid var(--border-subtle)' }}
+              className="mt-6 p-4 rounded-[18px] noir-inset"
               aria-label="Demo accounts"
             >
               <p className="text-[11px] font-bold uppercase tracking-[0.15em] mb-3" style={{ color: 'var(--text-muted)' }}>
@@ -376,16 +298,19 @@ export default function LoginPage() {
                     onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}
                     aria-label={`Fill demo credentials for ${role}: ${email}`}
                   >
-                    <span className="font-semibold w-20 inline-block shrink-0" style={{ color: 'var(--accent)' }}>{role}</span>
+                    <span className="font-semibold w-20 inline-block shrink-0" style={{ color: 'var(--text-primary)' }}>{role}</span>
                     <span className="truncate">{email}</span>
                     <ArrowRight className="h-3 w-3 ms-auto opacity-0 group-hover:opacity-60 transition-opacity rtl:-scale-x-100" aria-hidden="true" />
                   </button>
                 ))}
               </div>
             </div>
-          </motion.div>
-        </div>
-      </motion.main>
+        </motion.section>
+      </main>
+
+      <footer className="relative z-10 px-5 sm:px-10 pb-6 flex justify-between text-[11px] tracking-[.14em] uppercase text-[var(--text-muted)]">
+        <span>{t('auth_tagline')}</span><span>Absat</span>
+      </footer>
     </div>
   )
 }

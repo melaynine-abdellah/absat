@@ -172,10 +172,10 @@ export default function WorkspacePage() {
       <main className="flex-1 overflow-y-auto scroll-thin">
         <div className="px-3 sm:px-6 pb-10 pt-1 max-w-[1500px] mx-auto">
           <DashboardOverview />
-          <h2 className="text-[22px] mb-4">{t('dash_templates')}</h2>
+          <h2 className="text-[17px] mb-3">{t('dash_templates')}</h2>
 
           {/* Filter row */}
-          <div className="mb-7 flex items-center justify-between gap-4">
+          <div className="mb-4 flex items-center justify-between gap-4">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList role="tablist" aria-label="Filter templates by type">
                 {TAB_VALUES.map((value) => {
@@ -213,7 +213,7 @@ export default function WorkspacePage() {
             <div
               role="status"
               aria-label="Loading templates"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3"
             >
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="rounded-2xl overflow-hidden bg-[var(--bg-2)] border border-[var(--border-subtle)]">
@@ -248,7 +248,7 @@ export default function WorkspacePage() {
 
                   <AnimatePresence>
                     <motion.div
-                      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+                      className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3"
                       variants={gridVariants}
                       initial="hidden"
                       animate="visible"
@@ -269,7 +269,7 @@ export default function WorkspacePage() {
           {!loading && !showGroups && filtered.length > 0 && (
             <AnimatePresence>
               <motion.div
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3"
                 variants={gridVariants}
                 initial="hidden"
                 animate="visible"

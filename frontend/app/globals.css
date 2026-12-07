@@ -100,10 +100,10 @@
   --sidebar-border:             rgba(11, 18, 16, 0.08);
   --sidebar-ring:               #D9480F;
   --chart-1: #FF6B2C;
-  --chart-2: #1F9E86;
-  --chart-3: #7C6CE0;
-  --chart-4: #9DBA1E;
-  --chart-5: #5E6E68;
+  --chart-2: #0B1210;
+  --chart-3: #5E6E68;
+  --chart-4: #9AACA5;
+  --chart-5: #CBD5D1;
 
   /* ── Surface ladder — LIGHT ── */
   --bg-0: #EEF2F0;
@@ -134,9 +134,10 @@
   --pill-fg:  #F1F5F3;
 
   /* ── Signal colours (secondary hues, used sparingly) ── */
-  --mint:     #1F9E86;
-  --lime:     #8DA813;
-  --lavender: #6E5CD6;
+  /* One theme: neutrals + orange only. These aliases stay for old call sites. */
+  --mint:     #3E4D48;
+  --lime:     #3E4D48;
+  --lavender: #3E4D48;
 
   --grad-from: #FF6B2C;
   --grad-to:   #FF9A5C;
@@ -156,10 +157,10 @@
   --fg-rgb: 11, 18, 16;
   --bg0-rgb: 238, 242, 240;
 
-  --success: #16A34A;
-  --warning: #D97706;
-  --danger:  #DC2626;
-  --info:    #2563EB;
+  --success: #3E4D48;
+  --warning: #D9480F;
+  --danger:  #C2410C;
+  --info:    #3E4D48;
 
   /* ── Layout ── */
   --sidebar-width:  240px;
@@ -212,10 +213,10 @@
   --sidebar-border:             rgba(220, 255, 240, 0.07);
   --sidebar-ring:               #FF6B2C;
   --chart-1: #FF6B2C;
-  --chart-2: #5BE3C4;
-  --chart-3: #B9A6FF;
-  --chart-4: #D4F35B;
-  --chart-5: #8FA39C;
+  --chart-2: #EEF3F1;
+  --chart-3: #8FA39C;
+  --chart-4: #4F5E59;
+  --chart-5: #2A3532;
 
   --bg-0: #090D0C;
   --bg-1: #0E1513;
@@ -242,9 +243,9 @@
   --pill-bg:  #F1F5F3;
   --pill-fg:  #0B1210;
 
-  --mint:     #5BE3C4;
-  --lime:     #D4F35B;
-  --lavender: #B9A6FF;
+  --mint:     #C9D4D0;
+  --lime:     #C9D4D0;
+  --lavender: #C9D4D0;
 
   --grad-from: #FF6B2C;
   --grad-to:   #FF9A5C;
@@ -271,10 +272,10 @@
   --fg-rgb: 255, 255, 255;
   --bg0-rgb: 9, 13, 12;
 
-  --success: #5BE3C4;
-  --warning: #FFB547;
-  --danger:  #FF5A4E;
-  --info:    #8AB4FF;
+  --success: #C9D4D0;
+  --warning: #FF6B2C;
+  --danger:  #FF6B2C;
+  --info:    #C9D4D0;
 }
 
 /* ─── Base Reset ────────────────────────────────────────────────────────── */
@@ -1781,8 +1782,8 @@ html[dir="rtl"] .marquee-track {
 }
 .noir-pill {
   display: inline-flex; align-items: center; gap: 6px;
-  height: 40px; padding: 0 18px; border-radius: 999px;
-  font-size: 14px; color: var(--text-secondary); white-space: nowrap;
+  height: 34px; padding: 0 14px; border-radius: 999px;
+  font-size: 13px; color: var(--text-secondary); white-space: nowrap;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
 .noir-pill:hover { color: var(--text-primary); background: rgba(var(--fg-rgb), .05); }
@@ -1790,7 +1791,7 @@ html[dir="rtl"] .marquee-track {
 
 .noir-round, .noir-round-toggle {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 44px; height: 44px; min-width: 44px; min-height: 44px; border-radius: 999px;
+  width: 38px; height: 38px; min-width: 38px; min-height: 38px; border-radius: 999px;
   background: var(--panel-bg) !important; border: 1px solid var(--panel-border) !important;
   color: var(--text-primary) !important;
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
@@ -1799,23 +1800,23 @@ html[dir="rtl"] .marquee-track {
 .noir-round:hover, .noir-round-toggle:hover { background: rgba(var(--fg-rgb), .08) !important; }
 
 .noir-lang {
-  align-items: center; height: 44px; padding: 3px; border-radius: 999px;
+  align-items: center; height: 38px; padding: 3px; border-radius: 999px;
   background: var(--panel-bg); border: 1px solid var(--panel-border);
 }
-.noir-lang button { height: 36px; min-width: 38px; padding: 0 10px; border-radius: 999px; font-size: 13px; color: var(--text-secondary); }
+.noir-lang button { height: 30px; min-width: 32px; padding: 0 9px; border-radius: 999px; font-size: 13px; color: var(--text-secondary); }
 .noir-lang button.is-active { background: var(--pill-bg); color: var(--pill-fg); }
 
 .noir-account {
-  display: flex; align-items: center; gap: 10px; height: 46px;
-  padding: 4px 14px 4px 4px; border-radius: 999px;
+  display: flex; align-items: center; gap: 8px; height: 40px;
+  padding: 3px 12px 3px 3px; border-radius: 999px;
   background: var(--panel-bg); border: 1px solid var(--panel-border);
   color: var(--text-primary);
 }
 [dir="rtl"] .noir-account { padding: 4px 4px 4px 14px; }
 .noir-avatar {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
-  width: 36px; height: 36px; border-radius: 999px; font-size: 12px; font-weight: 600;
-  background: linear-gradient(135deg, #5E7D72, #22302B); color: #EEF3F1;
+  width: 32px; height: 32px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: linear-gradient(135deg, #4F5E59, #1E2926); color: #EEF3F1;
 }
 
 .noir-menu {
@@ -1826,14 +1827,14 @@ html[dir="rtl"] .marquee-track {
 }
 .noir-menu-item {
   display: flex; align-items: center; gap: 10px; width: 100%;
-  min-height: 44px; padding: 0 10px; border-radius: 14px;
-  font-size: 14px; color: var(--text-secondary); text-align: start;
+  min-height: 38px; padding: 0 8px; border-radius: 12px;
+  font-size: 13px; color: var(--text-secondary); text-align: start;
 }
 .noir-menu-item:hover { background: rgba(var(--fg-rgb), .06); color: var(--text-primary); }
 .noir-menu-item.is-active { color: var(--text-primary); background: rgba(var(--fg-rgb), .07); }
 .noir-menu-icon {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 30px; height: 30px; border-radius: 10px; background: rgba(var(--fg-rgb), .06);
+  width: 26px; height: 26px; border-radius: 8px; background: rgba(var(--fg-rgb), .06);
 }
 .noir-menu-item.is-active .noir-menu-icon { background: var(--accent-solid); color: var(--on-accent); }
 
@@ -1849,7 +1850,7 @@ html[dir="rtl"] .marquee-track {
   position: relative;
   background: var(--panel-bg) !important;
   border: 1px solid var(--panel-border) !important;
-  border-radius: 22px;
+  border-radius: 18px;
   box-shadow: none;
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
 }
@@ -1870,8 +1871,9 @@ html[dir="rtl"] .marquee-track {
   border: 1px solid var(--panel-border);
   border-radius: 14px;
   font-family: var(--font-ui);
-  min-height: 46px;
-  padding: 10px 16px;
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 13px;
 }
 .input-base:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
 select.input-base { border-radius: 999px; }
@@ -1903,3 +1905,35 @@ select.input-base { border-radius: 999px; }
 
 /* Arabic gets Alakhbar first */
 html.lang-ar body, html.lang-ar input, html.lang-ar textarea, html.lang-ar button { font-family: var(--font-aljazeera) !important; }
+
+/* Italic serif accent word (Latin only; Arabic keeps the accent colour) */
+.noir-serif { font-family: var(--font-serif), Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+html.lang-ar .noir-serif { font-family: inherit; font-style: normal; color: var(--accent); }
+
+/* ── One theme: neutral badges & status pills ── */
+.badge, .badge-gold, .badge-blue, .badge-green, .badge-purple, .badge-red,
+.status-pill, .status-pill-draft, .status-pill-pending, .status-pill-published, .status-pill-rejected {
+  background: rgba(var(--fg-rgb), .07) !important;
+  color: var(--text-secondary) !important;
+  border-color: transparent !important;
+  border-radius: 999px !important;
+  font-weight: 500 !important;
+  letter-spacing: .02em;
+}
+.status-pill-pending, .status-pill-rejected { background: var(--accent-dim) !important; color: var(--accent) !important; }
+
+/* ── Template previews: grayscale until hover ── */
+.tpl-preview { filter: grayscale(1) contrast(1.02); transition: filter 320ms var(--ease); }
+.template-card:hover .tpl-preview, .template-card:focus-within .tpl-preview, .noir-gray:hover .tpl-preview { filter: none; }
+.template-card .card-scan, .template-card .hud-corner { display: none !important; }
+.template-card { border-radius: 16px; }
+
+/* Logo: a single mark tinted by theme — white on dark, orange on light */
+.noir-logo {
+  display: inline-block; background: var(--logo-color);
+  -webkit-mask: url('/SVG/logo-mask.svg') no-repeat left center / contain;
+          mask: url('/SVG/logo-mask.svg') no-repeat left center / contain;
+}
+[dir="rtl"] .noir-logo { -webkit-mask-position: right center; mask-position: right center; }
+:root { --logo-color: #FF6B2C; }
+.dark { --logo-color: #FFFFFF; }

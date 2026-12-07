@@ -160,7 +160,8 @@ export function TemplateCard({ template, onUse, onPreview }: TemplateCardProps) 
         onContextMenu={(e) => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY }) }}
       >
         {/* ── Preview area ─────────────────────────────────────────────── */}
-        <div className="relative overflow-hidden" style={{ height: 168, background: bg }}>
+        <div className="relative overflow-hidden" style={{ height: 128 }}>
+          <div className="tpl-preview absolute inset-0" style={{ background: bg }}>
           {template.thumbnail ? (
             <img
               src={template.thumbnail}
@@ -172,6 +173,7 @@ export function TemplateCard({ template, onUse, onPreview }: TemplateCardProps) 
           ) : (
             pattern
           )}
+          </div>
 
           {/* Futuristic HUD scan line + corner brackets (hover) */}
           <span className="card-scan" aria-hidden="true" />
@@ -224,10 +226,10 @@ export function TemplateCard({ template, onUse, onPreview }: TemplateCardProps) 
         </div>
 
         {/* ── Info area ────────────────────────────────────────────────── */}
-        <div className="p-3.5">
+        <div className="px-3 pt-2.5 pb-2.5">
           {/* Title + type badge */}
-          <div className="flex items-start gap-2 mb-2">
-            <h3 className="flex-1 text-[13px] font-semibold text-[var(--text-primary)] leading-snug truncate">
+          <div className="flex items-start gap-2 mb-1.5">
+            <h3 className="flex-1 text-[13px] font-medium text-[var(--text-primary)] leading-snug truncate">
               {template.title}
             </h3>
             <Badge variant={badgeVariantMap[template.template_type] ?? 'gold'} className="shrink-0 mt-px">
@@ -237,7 +239,7 @@ export function TemplateCard({ template, onUse, onPreview }: TemplateCardProps) 
 
           {/* Description */}
           {template.description && (
-            <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 leading-relaxed mb-3">
+            <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 leading-relaxed mb-2">
               {template.description}
             </p>
           )}
@@ -253,9 +255,9 @@ export function TemplateCard({ template, onUse, onPreview }: TemplateCardProps) 
           )}
 
           {/* Meta row */}
-          <div className="flex items-center gap-3 pt-2.5 border-t border-[var(--border-subtle)]">
+          <div className="flex items-center gap-3 pt-2 border-t border-[var(--border-subtle)]">
             <span className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
-              <Star className="h-3 w-3 text-[var(--accent)] opacity-70" />
+              <Star className="h-3 w-3 opacity-70" />
               {template.usage_count}
             </span>
 

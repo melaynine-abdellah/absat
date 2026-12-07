@@ -28,31 +28,10 @@ export function Logo({
 
   return (
     <span
-      className={`inline-flex items-center ${className}`}
+      className={`noir-logo select-none ${className}`}
       style={{ width, height }}
       role="img"
-      aria-label="EBSAT"
-    >
-      {/* light mode → blue mark */}
-      <img
-        src="/SVG/logo-light.svg"
-        alt=""
-        aria-hidden="true"
-        {...dims}
-        className={`${common} block dark:hidden logo-ink`}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-      />
-      {/* dark mode → white mark */}
-      <img
-        src="/SVG/logo-dark.svg"
-        alt=""
-        aria-hidden="true"
-        {...dims}
-        className={`${common} hidden dark:block`}
-        loading={priority ? 'eager' : 'lazy'}
-        decoding="async"
-      />
-    </span>
+      aria-label="Absat"
+    />
   )
 }
