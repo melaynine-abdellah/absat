@@ -16,16 +16,16 @@ interface StatsCardProps {
 
 const ACCENT_STYLES = {
   gold:   { gradient: 'linear-gradient(145deg, var(--accent-hover) 0%, var(--accent) 100%)', shadow: 'rgba(var(--accent-rgb), 0.45)' },
-  blue:   { gradient: 'linear-gradient(145deg, #60A5FA 0%, #2563EB 100%)',                   shadow: 'rgba(59, 130, 246, 0.45)'      },
-  green:  { gradient: 'linear-gradient(145deg, #34D399 0%, #059669 100%)',                   shadow: 'rgba(16, 185, 129, 0.45)'      },
-  purple: { gradient: 'linear-gradient(145deg, #C084FC 0%, #7C3AED 100%)',                   shadow: 'rgba(168, 85, 247, 0.45)'      },
+  blue:   { gradient: 'linear-gradient(145deg, var(--text-secondary) 0%, var(--text-secondary) 100%)',                   shadow: 'rgba(var(--fg-rgb), 0.45)'      },
+  green:  { gradient: 'linear-gradient(145deg, var(--text-primary) 0%, var(--text-primary) 100%)',                   shadow: 'rgba(var(--fg-rgb), 0.45)'      },
+  purple: { gradient: 'linear-gradient(145deg, var(--text-muted) 0%, var(--text-muted) 100%)',                   shadow: 'rgba(var(--fg-rgb), 0.45)'      },
 }
 
 const ACCENT_GLOW = {
   gold:   'rgba(var(--accent-rgb), 0.30)',
-  blue:   'rgba(59, 130, 246, 0.28)',
-  green:  'rgba(16, 185, 129, 0.28)',
-  purple: 'rgba(168, 85, 247, 0.28)',
+  blue:   'rgba(var(--fg-rgb), 0.28)',
+  green:  'rgba(var(--fg-rgb), 0.28)',
+  purple: 'rgba(var(--fg-rgb), 0.28)',
 }
 
 function useCountUp(target: number, duration = 1000) {
@@ -87,7 +87,7 @@ export function StatsCard({
         {trend !== undefined && (
           <div className={cn(
             'flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md',
-            trend > 0  ? 'text-emerald-400 bg-emerald-500/10' :
+            trend > 0  ? 'text-[var(--text-primary)] bg-[rgba(var(--fg-rgb),0.07)]' :
             trend < 0  ? 'text-red-400 bg-red-500/10' :
                          'text-[var(--text-muted)] bg-[var(--bg-4)]'
           )}>

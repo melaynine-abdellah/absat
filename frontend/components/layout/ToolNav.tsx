@@ -1,13 +1,15 @@
 'use client'
 
-import { SideRail } from './SideRail'
+import { TopNav } from './TopNav'
 
 /**
- * Compatibility shim. The old horizontal top nav has been replaced by the
- * unified vertical SideRail (2026 redesign). Pages that still import ToolNav
- * keep working — they render the rail and add `.rail-offset` to their wrapper
- * so content clears it.
+ * Tool pages that manage their own scrolling render this at the top of their
+ * page: the same pill navigation as the AppShell, in the same padded row.
  */
 export default function ToolNav() {
-  return <SideRail />
+  return (
+    <div className="relative z-30 px-3 sm:px-6 pt-3 sm:pt-5 mb-6">
+      <TopNav />
+    </div>
+  )
 }

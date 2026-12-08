@@ -10,8 +10,8 @@ interface RoleBreakdownPanelProps {
 
 const ROLE_META = [
   { key: 'admin',    label: 'Admin',    icon: ShieldCheck, color: 'var(--accent)',  bg: 'var(--accent-dim)' },
-  { key: 'editor',   label: 'Editor',   icon: Pencil,      color: '#3B82F6',        bg: 'rgba(59,130,246,0.12)' },
-  { key: 'designer', label: 'Designer', icon: Palette,     color: '#A855F7',        bg: 'rgba(168,85,247,0.12)' },
+  { key: 'editor',   label: 'Editor',   icon: Pencil,      color: 'var(--text-secondary)',        bg: 'rgba(var(--fg-rgb),0.12)' },
+  { key: 'designer', label: 'Designer', icon: Palette,     color: 'var(--text-muted)',        bg: 'rgba(var(--fg-rgb),0.12)' },
 ] as const
 
 export function RoleBreakdownPanel({ roles }: RoleBreakdownPanelProps) {

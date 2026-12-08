@@ -1,14 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Layers, ImageIcon, Mic2, Languages, AudioLines, Wand2, ArrowRight, Plus } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { useTranslation, DictKey } from '@/lib/i18n'
 import { Button } from '@/components/ui/button'
-import GradientText from '@/components/GradientText'
+import { ISO_SCENES, type IsoScene } from './motion/IsoScenes'
+import { SplitWords } from './motion/SplitWords'
+import { gsap, prefersReducedMotion, useIsoLayoutEffect } from './motion/gsap'
 
-const ease = [0.22, 1, 0.36, 1] as const
 
 /* ── Count-up for numeric stats ─────────────────────────────────────────── */
 function CountUp({ to, suffix = '', decimals = 0 }: { to: number; suffix?: string; decimals?: number }) {
@@ -37,124 +37,91 @@ const STATS: Stat[] = [
   { num: 99.9, suffix: '%', decimals: 1, key: 'lp_stat_uptime' },
 ]
 
-/**
- * cvite-style feature grid: each card carries its own accent hue (icon chip +
- * faint matching gradient tint). Colors are design content (kept literal, they
- * read on both light and dark backgrounds).
- */
-type Feature = {
-  icon: React.ComponentType<{ className?: string }>
-  t: DictKey; d: DictKey; k: DictKey; tone: 'accent' | 'neutral'
-  img?: string  // file in /public/assets — falls back to the styled icon if missing
-}
-// Single brand accent + neutral, alternating (middle column neutral) — no rainbow.
+
+type Feature = { scene: IsoScene; t: DictKey; d: DictKey; span: string }
+
+/** Two rows of three, wide–mid–narrow then narrow–mid–wide (12 columns). */
 const FEATURES: Feature[] = [
-  { icon: Layers,     t: 'lp_feat_tmpl_t',      d: 'lp_feat_tmpl_d',      k: 'lp_feat_tmpl_k',      tone: 'accent',  img: 'pc.png'      },
-  { icon: ImageIcon,  t: 'lp_feat_media_t',     d: 'lp_feat_media_d',     k: 'lp_feat_media_k',     tone: 'neutral', img: 'cam.png'     },
-  { icon: Mic2,       t: 'lp_feat_trans_t',     d: 'lp_feat_trans_d',     k: 'lp_feat_trans_k',     tone: 'accent',  img: 'mic.png'     },
-  { icon: Languages,  t: 'lp_feat_translate_t', d: 'lp_feat_translate_d', k: 'lp_feat_translate_k', tone: 'accent'                     },
-  { icon: AudioLines, t: 'lp_feat_dub_t',       d: 'lp_feat_dub_d',       k: 'lp_feat_dub_k',       tone: 'neutral', img: 'speaker.png' },
-  { icon: Wand2,      t: 'lp_feat_ai_t',        d: 'lp_feat_ai_d',        k: 'lp_feat_ai_k',        tone: 'accent',  img: 'robot.png'   },
+  { scene: 'templates',     t: 'lp_feat_tmpl_t',      d: 'lp_feat_tmpl_d',      span: 'lg:col-span-5' },
+  { scene: 'media',         t: 'lp_feat_media_t',     d: 'lp_feat_media_d',     span: 'lg:col-span-4' },
+  { scene: 'transcription', t: 'lp_feat_trans_t',     d: 'lp_feat_trans_d',     span: 'lg:col-span-3' },
+  { scene: 'translation',   t: 'lp_feat_translate_t', d: 'lp_feat_translate_d', span: 'lg:col-span-3' },
+  { scene: 'dubbing',       t: 'lp_feat_dub_t',       d: 'lp_feat_dub_d',       span: 'lg:col-span-4' },
+  { scene: 'ai',            t: 'lp_feat_ai_t',        d: 'lp_feat_ai_d',        span: 'lg:col-span-5' },
 ]
 
-/** The styled 3D icon object — used for tools without a product image (and as image fallback). */
-function IconObject({ Icon }: { Icon: React.ComponentType<{ className?: string }> }) {
-  return (
-    <div className="feat-3d">
-      <div className="feat-float">
-        <span className="feat-cast" aria-hidden="true" />
-        <div className="feat-tilt">
-          <span className="feat-obj">
-            <Icon aria-hidden="true" />
-          </span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
+/**
+ * The features as a hairline grid of isometric line drawings, one accent part in each. The
+ * blocks of a drawing rise into place when the grid scrolls in; the accent part floats, and lifts
+ * higher while its cell is hovered.
+ */
 export function FeatureGrid() {
   const { t } = useTranslation()
   const router = useRouter()
-  const [failed, setFailed] = useState<Record<string, boolean>>({})
+  const grid = useRef<HTMLDivElement>(null)
+
+  useIsoLayoutEffect(() => {
+    const el = grid.current
+    if (!el || prefersReducedMotion()) return
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('[data-cell]', el).forEach((cell) => {
+        const boxes = cell.querySelectorAll('[data-iso-box]')
+        gsap.from(boxes, {
+          y: 26, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.05,
+          scrollTrigger: { trigger: cell, start: 'top 82%', once: true },
+        })
+        const hot = cell.querySelectorAll('[data-float]')
+        if (!hot.length) return
+        const bob = gsap.to(hot, { y: -5, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1 })
+        cell.addEventListener('pointerenter', () => { bob.pause(); gsap.to(hot, { y: -16, duration: 0.6, ease: 'expo.out', overwrite: 'auto' }) })
+        cell.addEventListener('pointerleave', () => { gsap.to(hot, { y: 0, duration: 0.9, ease: 'elastic.out(1, 0.5)', overwrite: 'auto', onComplete: () => { bob.restart(true) } }) })
+      })
+    }, el)
+    return () => ctx.revert()
+  }, [])
 
   return (
     <section id="features" className="section scroll-mt-24">
       <div className="landing-shell">
         {/* Stat strip */}
         <div
-          className="grid grid-cols-2 md:grid-cols-4 gap-px rounded-3xl overflow-hidden mb-16 md:mb-24"
-          style={{ background: 'var(--border-subtle)', border: '1px solid var(--border-subtle)' }}
+          className="grid grid-cols-2 md:grid-cols-4 gap-px overflow-hidden mb-16 md:mb-24"
+          style={{ background: 'var(--panel-border)', border: '1px solid var(--panel-border)', borderRadius: 4 }}
         >
           {STATS.map((s) => (
-            <div key={s.key} className="flex flex-col items-center justify-center text-center py-7 px-3" style={{ background: 'var(--bg-2)' }}>
-              <GradientText
-                className="display-2 tabular-nums !font-black"
-                colors={['#156D9E', '#3FB1DE', '#5FC2EE', '#156D9E']}
-                animationSpeed={7}
-              >
+            <div key={s.key} className="flex flex-col items-center justify-center text-center py-7 px-3" style={{ background: 'var(--bg-0)' }}>
+              <span className="display-2 tabular-nums !font-black" style={{ color: 'var(--text-primary)' }}>
                 {'num' in s ? <CountUp to={s.num} suffix={s.suffix} decimals={s.decimals} /> : s.text}
-              </GradientText>
+              </span>
               <span className="mt-1.5 text-xs font-medium" style={{ color: 'var(--text-muted)' }}>{t(s.key)}</span>
             </div>
           ))}
         </div>
 
         {/* Section header */}
-        <div className="max-w-2xl mx-auto text-center mb-12 md:mb-16">
-          <span className="eyebrow">{t('lp_features_eyebrow')}</span>
-          <h2 className="display-2 mt-5" style={{ color: 'var(--text-primary)' }}>{t('lp_features_title')}</h2>
-          <p className="lead mt-4">{t('lp_features_sub')}</p>
+        <div className="mb-10 md:mb-14 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <SplitWords className="display-2 max-w-xl" style={{ color: 'var(--text-primary)' }} parts={[t('lp_features_title')]} />
+          <p className="lead max-w-sm">{t('lp_features_sub')}</p>
         </div>
 
-        {/* Marketplace-style cards: a bold product image (or styled icon) on a tinted tile */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-start">
-          {FEATURES.map(({ icon: Icon, t: title, d, k, tone, img }, i) => {
-            const showImg = !!img && !failed[img]
-            const isAccent = tone === 'accent'
+        {/* Hairline grid */}
+        <div
+          ref={grid}
+          className="iso-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-px overflow-hidden"
+          style={{ background: 'var(--panel-border)', border: '1px solid var(--panel-border)', borderRadius: 4 }}
+        >
+          {FEATURES.map((f) => {
+            const Drawing = ISO_SCENES[f.scene]
             return (
-            <motion.article
-              key={title}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-60px' }}
-              transition={{ duration: 0.5, delay: (i % 3) * 0.06, ease }}
-              className={`feat-card group relative overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-1.5${isAccent ? '' : ' is-neutral'}`}
-              style={{
-                borderRadius: 22,
-                border: '1px solid var(--border-subtle)',
-                boxShadow: 'var(--shadow-soft)',
-                ['--hue' as string]: 'var(--accent-rgb)',
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.borderColor = isAccent ? 'rgba(var(--accent-rgb), 0.45)' : 'var(--border-active)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-subtle)' }}
-            >
-              <Plus className="feat-mark h-4 w-4 rotate-45" aria-hidden="true" />
-
-              {/* Upper stage — product photo (fades into the tile) or styled icon */}
-              <div className="feat-stage">
-                {showImg ? (
-                  <span className="feat-photo">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/assets/${img}`} alt="" loading="lazy" onError={() => setFailed((f) => ({ ...f, [img!]: true }))} />
-                  </span>
-                ) : (
-                  <IconObject Icon={Icon} />
-                )}
-              </div>
-
-              {/* Frosted, faded-blur text footer */}
-              <div className="feat-foot">
-                <span
-                  className="inline-block text-[11px] font-bold uppercase tracking-[0.14em] mb-2"
-                  style={{ color: isAccent ? 'var(--accent)' : 'var(--text-muted)' }}
-                >
-                  {t(k)}
-                </span>
-                <h3 className="text-base sm:text-lg font-bold mb-2" style={{ color: 'var(--text-primary)' }}>{t(title)}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t(d)}</p>
-              </div>
-            </motion.article>
+              <article key={f.t} data-cell className={`flex flex-col justify-between gap-6 p-7 sm:p-9 ${f.span}`} style={{ background: 'var(--bg-0)', minHeight: 360 }}>
+                <div className="mx-auto h-[210px] w-full max-w-[340px]">
+                  <Drawing />
+                </div>
+                <div>
+                  <h3 className="text-[16px] font-semibold" style={{ color: 'var(--text-primary)' }}>{t(f.t)}</h3>
+                  <p className="mt-2 max-w-[34ch] text-[14px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t(f.d)}</p>
+                </div>
+              </article>
             )
           })}
         </div>

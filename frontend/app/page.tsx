@@ -11,13 +11,14 @@ import { Comparison } from '@/components/marketing/Comparison'
 import { Testimonials } from '@/components/marketing/Testimonials'
 import { Pricing } from '@/components/marketing/Pricing'
 import { FAQ } from '@/components/marketing/FAQ'
+import { Contact } from '@/components/marketing/Contact'
 import { CTABand } from '@/components/marketing/CTABand'
 import { LandingFooter } from '@/components/marketing/LandingFooter'
 import { ScrollReveal } from '@/components/marketing/ScrollReveal'
 
 export default function HomePage() {
   return (
-    <div style={{ background: 'var(--bg-0)', color: 'var(--text-primary)', overflowX: 'hidden' }}>
+    <div className="noir-app noir-page"><div className="noir-beams" aria-hidden="true" />
       <LandingNav />
       <main>
         <Hero />
@@ -28,34 +29,21 @@ export default function HomePage() {
         <ScrollReveal>
           <FeatureGrid />
         </ScrollReveal>
-        <ScrollReveal>
-          <HowItWorks />
-        </ScrollReveal>
+        <HowItWorks />
         <ScrollReveal>
           <ContentTypes />
         </ScrollReveal>
-        <ScrollReveal>
-          <Templates />
-        </ScrollReveal>
-        <ScrollReveal>
-          <Showcase />
-        </ScrollReveal>
-        <ScrollReveal>
-          <Comparison />
-        </ScrollReveal>
+        <Templates />
+        <Showcase />
+        <Comparison />
         <ScrollReveal>
           <Testimonials />
         </ScrollReveal>
-        <ScrollReveal>
-          <FAQ />
-        </ScrollReveal>
-        <ScrollReveal y={24} amount={0.24}>
-          <CTABand />
-        </ScrollReveal>
+        <FAQ />
+        <Contact />
+        <CTABand />
       </main>
-      <ScrollReveal y={18} amount={0.18}>
-        <LandingFooter />
-      </ScrollReveal>
+      <LandingFooter />
     </div>
   )
 }

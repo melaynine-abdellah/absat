@@ -23,11 +23,11 @@ interface HistoryItem {
 }
 
 const LANG_OPTIONS = [
-  { value: 'en', label: 'English',  flag: '🇬🇧' },
-  { value: 'fr', label: 'French',   flag: '🇫🇷' },
-  { value: 'es', label: 'Spanish',  flag: '🇪🇸' },
-  { value: 'de', label: 'German',   flag: '🇩🇪' },
-]
+  { value: 'en', label: 'tr_lang_en' },
+  { value: 'fr', label: 'tr_lang_fr' },
+  { value: 'es', label: 'tr_lang_es' },
+  { value: 'de', label: 'tr_lang_de' },
+] as const
 
 export default function TranslationPage() {
   const { t } = useTranslation()
@@ -192,8 +192,8 @@ export default function TranslationPage() {
                                   : 'border-[var(--border-subtle)] bg-[var(--bg-2)] text-[var(--text-secondary)] hover:border-[var(--border-default)]'
                               }`}
                             >
-                              <span>{lang.flag}</span>
-                              {lang.label}
+                              <span className="noir-mono text-[10px] opacity-70">{lang.value.toUpperCase()}</span>
+                              {t(lang.label)}
                             </button>
                           ))}
                         </div>
@@ -204,7 +204,7 @@ export default function TranslationPage() {
                       <div className="shrink-0">
                         <label className="block text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-1.5">{t('tl_target')}</label>
                         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-dim)] text-[var(--accent)] text-xs font-medium">
-                          <span>🇸🇦</span> {t('tr_lang_ar')}
+                          <span className="noir-mono text-[10px] opacity-70">AR</span> {t('tr_lang_ar')}
                         </div>
                       </div>
                     </div>
@@ -335,8 +335,8 @@ export default function TranslationPage() {
                 </div>
               </div>
 
-              <div className="bg-[var(--accent-dim)] border border-[var(--accent)]/20 rounded-2xl p-4">
-                <p className="text-xs font-semibold text-[var(--accent)] mb-2">{t('tl_tips')}</p>
+              <div className="bg-[var(--bg-2)] border border-[var(--border-subtle)] p-4">
+                <p className="mb-2 flex items-center gap-2 text-xs font-semibold text-[var(--text-primary)]"><span aria-hidden="true" className="h-2 w-2 bg-[var(--accent)]" />{t('tl_tips')}</p>
                 <ul className="space-y-1.5 text-[11px] text-[var(--text-secondary)]">
                   <li>{t('tl_tip1')}</li>
                   <li>{t('tl_tip2')}</li>

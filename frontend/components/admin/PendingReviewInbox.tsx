@@ -92,7 +92,7 @@ export function PendingReviewInbox() {
                 onClick={() => handleAction(item.id, 'approve')}
                 disabled={actioningId === item.id}
                 title={t('adm_approve')}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-green-500/20 text-green-400 bg-green-500/5 hover:bg-green-500/15 transition-colors disabled:opacity-40"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--panel-border)] text-[var(--text-primary)] bg-[rgba(var(--fg-rgb),0.07)] hover:bg-[rgba(var(--fg-rgb),0.07)] transition-colors disabled:opacity-40"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 {t('adm_approve')}

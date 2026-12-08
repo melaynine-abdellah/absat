@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   LogOut, User, LayoutGrid, Loader2, AlertCircle, Download,
@@ -14,14 +13,6 @@ import { clearAuth } from '@/lib/auth'
 import { useTranslation, Lang } from '@/lib/i18n'
 import ToolNav from '@/components/layout/ToolNav'
 
-const BeamFallback = () => (
-  <div style={{ position: 'absolute', inset: 0, display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>
-    <div style={{ position: 'absolute', top: 0, width: 2, height: '55%', background: 'linear-gradient(to bottom, rgba(var(--accent-rgb),0.85) 0%, rgba(var(--accent-rgb),0) 100%)', boxShadow: '0 0 12px 3px rgba(var(--accent-rgb),0.35), 0 0 40px 8px rgba(var(--accent-rgb),0.12)' }} />
-  </div>
-)
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const LaserFlow = dynamic<any>(() => import('@/components/LaserFlow.jsx').then((m) => ({ default: m.LaserFlow })), { ssr: false, loading: BeamFallback })
-const DotField = dynamic<Record<string, unknown>>(() => import('@/components/DotField.jsx'), { ssr: false })
 
 interface VCJob {
   id: number
@@ -175,13 +166,8 @@ export default function VoiceClonePage() {
   function logout() { clearAuth(); router.push('/login') }
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden rail-offset" style={{ background: 'linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 60%, var(--bg-0) 100%)' }}>
-      <div className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0.55 }}>
-        <DotField dotRadius={2} dotSpacing={24} gradientFrom="rgba(var(--accent-rgb),0.1)" gradientTo="rgba(0,80,200,0.5)" bulgeOnly bulgeStrength={90} cursorRadius={260} glowColor="rgba(var(--accent-rgb),0.1)" glowRadius={120} waveAmplitude={2} />
-      </div>
-      <div className="pointer-events-none absolute top-0 left-0 right-0 z-0" style={{ height: '60vh', maskImage: 'linear-gradient(to bottom, black 50%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 50%, transparent 100%)' }}>
-        <LaserFlow color="var(--accent)" flowSpeed={1} verticalSizing={1} horizontalSizing={0.2} fogIntensity={0} fogScale={0} wispIntensity={2} wispDensity={2} decay={2} falloffStart={0.5} horizontalBeamOffset={-0.01} verticalBeamOffset={-0.08} flowStrength={0.25} />
-      </div>
+    <div className="noir-app noir-page">
+      <div className="noir-beams" aria-hidden="true" />
 
       <ToolNav />
 
@@ -198,7 +184,7 @@ export default function VoiceClonePage() {
           {step === 'setup' && (
             <motion.div key="setup" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
               {!anyProvider && (
-                <div className="flex items-start gap-2 mb-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(255,180,0,0.08)', border: '1px solid rgba(255,180,0,0.25)', color: '#ffd27a' }}>
+                <div className="flex items-start gap-2 mb-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(var(--fg-rgb),0.08)', border: '1px solid rgba(var(--fg-rgb),0.25)', color: 'var(--text-secondary)' }}>
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" /> {t('vc_provider_unconfigured')}
                 </div>
               )}
@@ -253,13 +239,13 @@ export default function VoiceClonePage() {
               </div>
 
               {error && (
-                <div className="flex items-center gap-2 mt-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(255,60,60,0.08)', border: '1px solid rgba(255,60,60,0.25)', color: '#ff8a8a' }}>
+                <div className="flex items-center gap-2 mt-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(var(--accent-rgb),0.08)', border: '1px solid rgba(var(--accent-rgb),0.25)', color: 'var(--accent)' }}>
                   <AlertCircle className="h-4 w-4 shrink-0" /> {error}
                 </div>
               )}
 
               <button onClick={start} className="w-full mt-6 flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold transition-all"
-                style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))', color: 'var(--primary-foreground)', boxShadow: '0 0 24px rgba(var(--accent-rgb),0.25)' }}>
+                style={{ background: 'var(--accent-solid)', color: 'var(--on-accent)', boxShadow: '0 0 24px rgba(var(--accent-rgb),0.25)' }}>
                 <Mic className="h-4 w-4" /> {t('vc_start')}
               </button>
 
@@ -273,7 +259,7 @@ export default function VoiceClonePage() {
               <p className="text-[var(--text-primary)] font-medium text-lg">{t('vc_processing')}</p>
               <p className="text-sm mt-2 max-w-md" style={{ color: 'rgba(var(--fg-rgb),0.45)' }}>{t('vc_processing_hint')}</p>
               <div className="w-full max-w-md mt-8 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(var(--fg-rgb),0.08)' }}>
-                <motion.div className="h-full" style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))' }} animate={{ width: `${progress}%` }} transition={{ ease: 'easeOut' }} />
+                <motion.div className="h-full" style={{ background: 'var(--accent-solid)' }} animate={{ width: `${progress}%` }} transition={{ ease: 'easeOut' }} />
               </div>
               <p className="text-xs mt-2" style={{ color: 'rgba(var(--fg-rgb),0.35)' }}>{progress}%</p>
             </motion.div>
@@ -293,7 +279,7 @@ export default function VoiceClonePage() {
                     <Download className="h-4 w-4" /> {t('vc_download')}
                   </a>
                 )}
-                <button onClick={reset} className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ml-auto" style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))', color: 'var(--primary-foreground)' }}>
+                <button onClick={reset} className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ml-auto" style={{ background: 'var(--accent-solid)', color: 'var(--on-accent)' }}>
                   <Plus className="h-4 w-4" /> {t('vc_new')}
                 </button>
               </div>
@@ -346,10 +332,10 @@ function JobList({ jobs, t, onOpen, onDelete }: { jobs: VCJob[]; t: (k: any) => 
 
 function StatusBadge({ status }: { status: VCJob['status'] }) {
   const map: Record<VCJob['status'], { label: string; color: string; bg: string }> = {
-    pending:    { label: '…', color: '#ffd27a', bg: 'rgba(255,180,0,0.12)' },
-    processing: { label: '', color: '#7ad0ff', bg: 'rgba(var(--accent-rgb),0.12)' },
-    completed:  { label: '✓', color: '#7affb0', bg: 'rgba(0,255,140,0.10)' },
-    failed:     { label: '✕', color: '#ff8a8a', bg: 'rgba(255,60,60,0.12)' },
+    pending:    { label: '…', color: 'var(--text-secondary)', bg: 'rgba(var(--fg-rgb),0.12)' },
+    processing: { label: '', color: 'var(--text-primary)', bg: 'rgba(var(--accent-rgb),0.12)' },
+    completed:  { label: '✓', color: 'var(--accent)', bg: 'rgba(var(--accent-rgb),0.10)' },
+    failed:     { label: '✕', color: 'var(--accent)', bg: 'rgba(var(--accent-rgb),0.12)' },
   }
   const s = map[status]
   return (

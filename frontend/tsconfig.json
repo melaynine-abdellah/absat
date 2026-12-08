@@ -24,9 +24,6 @@
     "paths": {
       "@/*": [
         "./*"
-      ],
-      "@editor/*": [
-        "./app/video-editor/_editor/*"
       ]
     },
     "target": "ES2017"

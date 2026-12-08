@@ -33,8 +33,8 @@ export function TemplateCreateWizard({ open, onClose }: TemplateCreateWizardProp
 
   const TYPE_OPTIONS: Array<{ type: TemplateType; label: string; desc: string; icon: React.ReactNode; color: string }> = [
     { type: 'news_image',  label: t('wiz_t_news'),   desc: t('tcw_news_d'),   icon: <ImageIcon className="h-6 w-6" />, color: 'from-[rgba(var(--accent-rgb),0.20)] to-[rgba(var(--accent-rgb),0.05)] border-[rgba(var(--accent-rgb),0.30)]' },
-    { type: 'social_post', label: t('wiz_t_social'),  desc: t('tcw_social_d'), icon: <Share2 className="h-6 w-6" />,    color: 'from-blue-500/20 to-blue-500/5 border-blue-500/30' },
-    { type: 'video',       label: t('nav_video'),     desc: t('tcw_video_d'),  icon: <Video className="h-6 w-6" />,     color: 'from-purple-500/20 to-purple-500/5 border-purple-500/30' },
+    { type: 'social_post', label: t('wiz_t_social'),  desc: t('tcw_social_d'), icon: <Share2 className="h-6 w-6" />,    color: 'from-transparent to-transparent border-[var(--panel-border)]' },
+    { type: 'video',       label: t('nav_video'),     desc: t('tcw_video_d'),  icon: <Video className="h-6 w-6" />,     color: 'from-transparent to-transparent border-[var(--panel-border)]' },
   ]
 
   const [step,      setStep]      = useState(0)
@@ -164,7 +164,7 @@ export function TemplateCreateWizard({ open, onClose }: TemplateCreateWizardProp
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="input-base w-full"
-                    placeholder="e.g. Tesri7 — Breaking News v3"
+                    placeholder={t('tcw_ph_name')}
                     autoFocus
                   />
                 </div>
@@ -175,7 +175,7 @@ export function TemplateCreateWizard({ open, onClose }: TemplateCreateWizardProp
                     onChange={(e) => setDesc(e.target.value)}
                     className="input-base w-full resize-none"
                     rows={3}
-                    placeholder="Describe the use case, content type, or format…"
+                    placeholder={t('tcw_ph_desc')}
                   />
                 </div>
                 <div>
@@ -184,7 +184,7 @@ export function TemplateCreateWizard({ open, onClose }: TemplateCreateWizardProp
                     value={tags}
                     onChange={(e) => setTags(e.target.value)}
                     className="input-base w-full"
-                    placeholder="breaking, arabic, 16:9"
+                    placeholder={t('tcw_ph_tags')}
                   />
                 </div>
               </motion.div>

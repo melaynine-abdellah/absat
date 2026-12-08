@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import dynamic from 'next/dynamic'
 import { motion } from 'framer-motion'
 import {
   LogOut, User, LayoutGrid, Radio, Mic, Square, AlertCircle, Volume2, VolumeX, Trash2,
@@ -13,7 +12,6 @@ import { clearAuth } from '@/lib/auth'
 import { useTranslation, Lang } from '@/lib/i18n'
 import ToolNav from '@/components/layout/ToolNav'
 
-const DotField = dynamic<Record<string, unknown>>(() => import('@/components/DotField.jsx'), { ssr: false })
 
 interface Line { id: number; original: string; translated: string; lang: string }
 
@@ -125,10 +123,8 @@ export default function LiveTranslatePage() {
   function logout() { stop(); clearAuth(); router.push('/login') }
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden rail-offset" style={{ background: 'linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 60%, var(--bg-0) 100%)' }}>
-      <div className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0.5 }}>
-        <DotField dotRadius={2} dotSpacing={24} gradientFrom="rgba(var(--accent-rgb),0.1)" gradientTo="rgba(0,80,200,0.5)" bulgeOnly bulgeStrength={90} cursorRadius={260} glowColor="rgba(var(--accent-rgb),0.1)" glowRadius={120} waveAmplitude={2} />
-      </div>
+    <div className="noir-app noir-page">
+      <div className="noir-beams" aria-hidden="true" />
 
       <ToolNav />
 
@@ -145,10 +141,10 @@ export default function LiveTranslatePage() {
         <div className="flex flex-wrap items-center justify-center gap-4 mb-8">
           {/* Record button */}
           <button onClick={toggle} className="relative flex items-center gap-2.5 rounded-full px-7 py-3.5 font-semibold transition-all"
-            style={{ background: recording ? 'rgba(255,60,60,0.15)' : 'linear-gradient(90deg, var(--accent-hover), var(--accent))', border: recording ? '1px solid rgba(255,60,60,0.5)' : 'none', color: recording ? '#ff8a8a' : 'var(--primary-foreground)', boxShadow: recording ? 'none' : '0 0 24px rgba(var(--accent-rgb),0.25)' }}>
+            style={{ background: recording ? 'rgba(var(--accent-rgb),0.15)' : 'var(--accent-solid)', border: recording ? '1px solid rgba(var(--accent-rgb),0.5)' : 'none', color: recording ? 'var(--accent)' : 'var(--on-accent)', boxShadow: recording ? 'none' : '0 0 24px rgba(var(--accent-rgb),0.25)' }}>
             {recording ? <Square className="h-4 w-4 fill-current" /> : <Mic className="h-4 w-4" />}
             {recording ? t('live_stop') : t('live_start')}
-            {recording && <motion.span className="absolute -right-1 -top-1 h-3 w-3 rounded-full" style={{ background: '#ff4d4d' }} animate={{ opacity: [1, 0.3, 1] }} transition={{ repeat: Infinity, duration: 1.2 }} />}
+            {recording && <motion.span className="absolute -right-1 -top-1 h-3 w-3 rounded-full" style={{ background: 'var(--accent)' }} animate={{ opacity: [1, 0.3, 1] }} transition={{ repeat: Infinity, duration: 1.2 }} />}
           </button>
 
           <div className="flex items-center gap-2">
@@ -172,7 +168,7 @@ export default function LiveTranslatePage() {
         </div>
 
         {recording && (
-          <div className="flex items-center justify-center gap-2 mb-4 text-sm" style={{ color: '#7ad0ff' }}>
+          <div className="flex items-center justify-center gap-2 mb-4 text-sm" style={{ color: 'var(--text-primary)' }}>
             <span className="flex gap-1">
               {[0, 1, 2].map(i => <motion.span key={i} className="h-2 w-2 rounded-full" style={{ background: 'var(--accent)' }} animate={{ scaleY: [1, 2, 1] }} transition={{ repeat: Infinity, duration: 0.9, delay: i * 0.15 }} />)}
             </span>
@@ -181,7 +177,7 @@ export default function LiveTranslatePage() {
         )}
 
         {error && (
-          <div className="flex items-center gap-2 mb-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(255,60,60,0.08)', border: '1px solid rgba(255,60,60,0.25)', color: '#ff8a8a' }}>
+          <div className="flex items-center gap-2 mb-5 text-sm rounded-xl px-4 py-3" style={{ background: 'rgba(var(--accent-rgb),0.08)', border: '1px solid rgba(var(--accent-rgb),0.25)', color: 'var(--accent)' }}>
             <AlertCircle className="h-4 w-4 shrink-0" /> {error}
           </div>
         )}

@@ -9,6 +9,7 @@ import { TopBar } from '@/components/layout/TopBar'
 import { TemplateCard } from '@/components/workspace/TemplateCard'
 import { ProjectWizard } from '@/components/workspace/ProjectWizard'
 import { TemplateCreateWizard } from '@/components/workspace/TemplateCreateWizard'
+import { DashboardOverview } from '@/components/workspace/DashboardOverview'
 import { EmptyState } from '@/components/shared/EmptyState'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -55,7 +56,7 @@ type StatusGroupDef = {
 }
 const STATUS_GROUPS: StatusGroupDef[] = [
   { status: 'published',      dotClass: 'bg-[var(--success)]',    labelKey: 'pub_status_published' },
-  { status: 'pending_review', dotClass: 'bg-amber-400',            labelKey: 'pub_status_pending'   },
+  { status: 'pending_review', dotClass: 'bg-[var(--accent)]',            labelKey: 'pub_status_pending'   },
   { status: 'draft',          dotClass: 'bg-[var(--text-muted)]', labelKey: 'pub_status_draft'     },
 ]
 
@@ -112,7 +113,7 @@ export default function WorkspacePage() {
   return (
     <AppShell>
       <TopBar
-        title={t('ws_title')}
+        title={user?.full_name ? t('dash_hello', { name: user.full_name.split(' ')[0] }) : t('ws_title')}
         subtitle={
           templates.length === 1
             ? t('ws_sub_one')
@@ -124,15 +125,15 @@ export default function WorkspacePage() {
             <div
               role="group"
               aria-label="View mode"
-              className="flex items-center rounded-lg bg-[var(--bg-2)] border border-[var(--border-subtle)] p-0.5"
+              className="flex items-center rounded-full p-1" style={{ background: 'var(--panel-bg)', border: '1px solid var(--panel-border)' }}
             >
               <button
                 onClick={() => setViewMode('grid')}
                 aria-label="Grid view"
                 aria-pressed={viewMode === 'grid'}
-                className={`h-8 w-8 flex items-center justify-center rounded-md transition-colors ${
+                className={`h-9 w-9 flex items-center justify-center rounded-full transition-colors ${
                   viewMode === 'grid'
-                    ? 'bg-[var(--bg-4)] text-[var(--text-primary)]'
+                    ? 'bg-[var(--pill-bg)] text-[var(--pill-fg)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                 }`}
               >
@@ -142,9 +143,9 @@ export default function WorkspacePage() {
                 onClick={() => setViewMode('list')}
                 aria-label="List view"
                 aria-pressed={viewMode === 'list'}
-                className={`h-8 w-8 flex items-center justify-center rounded-md transition-colors ${
+                className={`h-9 w-9 flex items-center justify-center rounded-full transition-colors ${
                   viewMode === 'list'
-                    ? 'bg-[var(--bg-4)] text-[var(--text-primary)]'
+                    ? 'bg-[var(--pill-bg)] text-[var(--pill-fg)]'
                     : 'text-[var(--text-muted)] hover:text-[var(--text-secondary)]'
                 }`}
               >
@@ -169,10 +170,12 @@ export default function WorkspacePage() {
 
       {/* ── Main content ───────────────────────────────────────────────── */}
       <main className="flex-1 overflow-y-auto scroll-thin">
-        <div className="px-6 py-5 max-w-7xl mx-auto">
+        <div className="px-3 sm:px-6 pb-10 pt-1 max-w-[1500px] mx-auto">
+          <DashboardOverview />
+          <h2 className="text-[17px] mb-3">{t('dash_templates')}</h2>
 
           {/* Filter row */}
-          <div className="mb-7 flex items-center justify-between gap-4">
+          <div className="mb-4 flex items-center justify-between gap-4">
             <Tabs value={activeTab} onValueChange={setActiveTab}>
               <TabsList role="tablist" aria-label="Filter templates by type">
                 {TAB_VALUES.map((value) => {
@@ -210,7 +213,7 @@ export default function WorkspacePage() {
             <div
               role="status"
               aria-label="Loading templates"
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3"
             >
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="rounded-2xl overflow-hidden bg-[var(--bg-2)] border border-[var(--border-subtle)]">
@@ -245,7 +248,7 @@ export default function WorkspacePage() {
 
                   <AnimatePresence>
                     <motion.div
-                      className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+                      className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3"
                       variants={gridVariants}
                       initial="hidden"
                       animate="visible"
@@ -266,7 +269,7 @@ export default function WorkspacePage() {
           {!loading && !showGroups && filtered.length > 0 && (
             <AnimatePresence>
               <motion.div
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+                className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3"
                 variants={gridVariants}
                 initial="hidden"
                 animate="visible"

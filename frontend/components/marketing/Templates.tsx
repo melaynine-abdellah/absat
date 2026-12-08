@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Eye } from 'lucide-react'
+import { Eye, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation, type DictKey } from '@/lib/i18n'
 import { templatesApi } from '@/lib/api'
+import { SplitWords } from './motion/SplitWords'
+import { gsap, prefersReducedMotion, useIsoLayoutEffect } from './motion/gsap'
 
 /** Faux template variants — each renders a distinct mini layout preview. */
 type Variant = 'headline' | 'breaking' | 'quote' | 'social' | 'guest' | 'video' | 'podcast' | 'promo'
@@ -88,59 +90,48 @@ function Preview({ variant, accent }: { variant: Variant; accent: string }) {
   )
 }
 
-function Card({ item, onPreview, previewLabel }: { item: ShowItem; onPreview: () => void; previewLabel: string }) {
-  const thumb = resolveThumb(item.thumbnail)
+/** A template without a thumbnail, drawn as a poster: its own title large, an accent tag. */
+function Poster({ title, variant }: { title: string; variant: Variant }) {
   return (
-    <div className="group shrink-0" style={{ width: 'clamp(168px, 15vw, 204px)' }}>
-      <div
-        className="relative overflow-hidden rounded-2xl transition-transform duration-200 group-hover:-translate-y-1"
-        style={{ aspectRatio: '3 / 4', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-soft)' }}
-        onMouseEnter={(e) => { e.currentTarget.style.borderColor = `${item.accent}80` }}
-        onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-subtle)' }}
-      >
-        {thumb ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={thumb} alt={item.title} className="h-full w-full object-cover" loading="lazy" />
-        ) : (
-          <Preview variant={item.variant} accent={item.accent} />
-        )}
-
-        <div className="absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity duration-200" style={{ background: 'var(--overlay-bg)' }}>
-          <button
-            onClick={onPreview}
-            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold"
-            style={{ background: 'var(--gradient-brand)', color: '#fff', boxShadow: '0 8px 24px rgba(var(--accent-rgb),0.4)' }}
-          >
-            <Eye className="h-4 w-4" aria-hidden="true" />
-            {previewLabel}
-          </button>
-        </div>
+    <div dir="auto" className="relative flex h-full w-full flex-col justify-between p-[7%]" style={{ background: 'linear-gradient(160deg, #1a2420 0%, #0b100e 100%)' }}>
+      <div className="flex items-center justify-between">
+        <span className="h-[6px] w-[22%] rounded-full" style={{ background: '#FF6B2C' }} />
+        <span className="text-[10px] uppercase tracking-[0.2em]" style={{ color: 'rgba(255,255,255,0.45)' }}>{variant}</span>
       </div>
-
-      <div className="mt-3 text-center text-sm font-semibold truncate px-1" style={{ color: 'var(--text-secondary)' }}>{item.title}</div>
+      <div className="text-center font-bold leading-tight" style={{ color: '#fff', fontSize: 'clamp(18px, 2.6vw, 34px)' }}>{title}</div>
+      <div className="space-y-1.5">
+        <div className="mx-auto h-[5px] w-[60%] rounded-full" style={{ background: 'rgba(255,255,255,0.22)' }} />
+        <div className="mx-auto h-[5px] w-[40%] rounded-full" style={{ background: 'rgba(255,255,255,0.14)' }} />
+      </div>
     </div>
   )
 }
 
-/** One seamless infinite row. Content is duplicated ×2 so translateX(-50%) loops cleanly. */
-function MarqueeRow({ items, reverse, onPreview, previewLabel }: { items: ShowItem[]; reverse?: boolean; onPreview: (i: ShowItem) => void; previewLabel: string }) {
-  return (
-    <div className={`tpl-track${reverse ? ' tpl-track--reverse' : ''}`}>
-      {[0, 1].map((dup) => (
-        <div key={dup} className="flex gap-5 pe-5 shrink-0" aria-hidden={dup === 1}>
-          {items.map((item) => (
-            <Card key={`${dup}-${item.id}`} item={item} onPreview={() => onPreview(item)} previewLabel={previewLabel} />
-          ))}
-        </div>
-      ))}
-    </div>
-  )
+/** Where card `o` places from the front one sits in the carousel. */
+function place(o: number) {
+  const a = Math.abs(o)
+  return {
+    xPercent: -50 + o * 46,
+    y: a * 18,
+    z: -a * 150,
+    rotationY: -o * 16,
+    opacity: a > 3 ? 0 : 1,
+    filter: `brightness(${Math.max(0.35, 1 - a * 0.22)})`,
+  }
 }
 
+/**
+ * Templates as a 3D carousel: the front card faces you, the others recede to the sides. Arrows,
+ * the keyboard and a click on a side card move it; it turns by itself until the pointer rests on
+ * it. Previews stay grey until hovered.
+ */
 export function Templates() {
   const { t } = useTranslation()
   const router = useRouter()
   const [items, setItems] = useState<ShowItem[] | null>(null)
+  const [active, setActive] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const stage = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -154,7 +145,7 @@ export function Templates() {
             id: r.id,
             title: r.title,
             variant: isVariant(r.variant) ? r.variant : 'headline',
-            accent: r.accent || '#2D8FC4',
+            accent: '#FF6B2C',
             thumbnail: r.thumbnail ?? null,
           }))
         if (mapped.length) setItems(mapped)
@@ -164,40 +155,102 @@ export function Templates() {
   }, [])
 
   // Fallback list (translated) used while loading or if the API fails / is empty.
-  const fallback: ShowItem[] = FALLBACK.map((c, i) => ({ id: `fb-${i}`, title: t(c.name), variant: c.variant, accent: c.accent, thumbnail: null }))
+  const fallback: ShowItem[] = FALLBACK.map((c, i) => ({ id: `fb-${i}`, title: t(c.name), variant: c.variant, accent: '#FF6B2C', thumbnail: null }))
   const list = items ?? fallback
+  const n = list.length
+  const go = (d: number) => setActive((a) => (a + d + n) % n)
 
-  // Two rows, opposite directions. Second row reversed so they don't mirror.
-  const top = list
-  const bottom = [...list].reverse()
+  // Offset of card i from the front one, the short way round.
+  const offset = (i: number) => {
+    let o = i - active
+    if (o > n / 2) o -= n
+    if (o < -n / 2) o += n
+    return o
+  }
 
-  const goPreview = () => router.push('/login')
+  useIsoLayoutEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const cards = gsap.utils.toArray<HTMLElement>('[data-tpl]', el)
+    const reduce = prefersReducedMotion()
+    cards.forEach((c, i) => {
+      gsap.set(c, { zIndex: 50 - Math.abs(offset(i)) })
+      gsap.to(c, { ...place(offset(i)), duration: reduce ? 0 : 0.9, ease: 'expo.out', overwrite: 'auto' })
+    })
+  }, [active, n])
+
+  useEffect(() => {
+    if (paused || prefersReducedMotion()) return
+    const id = setInterval(() => go(1), 3600)
+    return () => clearInterval(id)
+  }, [paused, n])
 
   return (
     <section id="templates" className="section scroll-mt-24 relative overflow-hidden">
-      {/* Subtle decorative backdrop — grid, glow & accent dots (behind content) */}
-      <div className="tpl-decor" aria-hidden="true">
-        <div className="tpl-decor__grid" />
-        <div className="tpl-decor__glow" />
-        <span className="tpl-decor__dot" style={{ left: '7%', top: '34%' }} />
-        <span className="tpl-decor__dot" style={{ right: '9%', top: '30%', animationDelay: '1.4s' }} />
-        <span className="tpl-decor__dot" style={{ left: '16%', bottom: '18%', animationDelay: '2.6s' }} />
-        <span className="tpl-decor__dot" style={{ right: '18%', bottom: '22%', animationDelay: '0.7s' }} />
-      </div>
-
       <div className="landing-shell relative z-10">
-        <div className="max-w-2xl mx-auto text-center mb-12 md:mb-16">
-          <span className="eyebrow">{t('lp_tpl_eyebrow')}</span>
-          <h2 className="display-2 mt-5" style={{ color: 'var(--text-primary)' }}>{t('lp_tpl_title')}</h2>
-          <p className="lead mt-4">{t('lp_tpl_sub')}</p>
+        <div className="mb-10 md:mb-14 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+          <SplitWords className="display-2 max-w-xl" style={{ color: 'var(--text-primary)' }} parts={[t('lp_tpl_title')]} />
+          <p className="lead max-w-sm">{t('lp_tpl_sub')}</p>
         </div>
       </div>
 
-      {/* Two infinite rows scrolling in opposite directions. dir=ltr keeps the
-          loop math stable regardless of page language; card text stays RTL. */}
-      <div className="tpl-marquee relative z-10 flex flex-col gap-5" dir="ltr">
-        <MarqueeRow items={top} onPreview={goPreview} previewLabel={t('lp_tpl_preview')} />
-        <MarqueeRow items={bottom} reverse onPreview={goPreview} previewLabel={t('lp_tpl_preview')} />
+      <div
+        ref={stage}
+        dir="ltr"
+        className="relative mx-auto"
+        style={{ height: 'clamp(260px, 30vw, 400px)', perspective: 1400, maxWidth: 1400 }}
+        onPointerEnter={() => setPaused(true)}
+        onPointerLeave={() => setPaused(false)}
+        onKeyDown={(e) => { if (e.key === 'ArrowLeft') go(-1); if (e.key === 'ArrowRight') go(1) }}
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={t('lp_tpl_title')}
+      >
+        {list.map((item, i) => {
+          const thumb = resolveThumb(item.thumbnail)
+          const front = i === active
+          return (
+            <figure
+              key={item.id}
+              data-tpl
+              className="tpl-card group absolute top-0 m-0 cursor-pointer"
+              style={{ left: '50%', width: 'clamp(240px, 34vw, 500px)', transformStyle: 'preserve-3d' }}
+              onClick={() => (front ? router.push('/login') : setActive(i))}
+              aria-hidden={!front}
+            >
+              <div className="overflow-hidden" style={{ aspectRatio: '16 / 10', borderRadius: 10, border: '1px solid var(--panel-border)', background: 'var(--bg-1)', boxShadow: '0 24px 60px rgba(0,0,0,0.35)' }}>
+                {thumb ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={thumb} alt={item.title} className="tpl-gray h-full w-full object-cover" loading="lazy" />
+                ) : (
+                  <div className="tpl-gray h-full w-full"><Poster title={item.title} variant={item.variant} /></div>
+                )}
+              </div>
+              <figcaption className="mt-3 flex items-center justify-between gap-3 px-1 text-[13px] font-semibold" style={{ color: 'var(--text-primary)', opacity: front ? 1 : 0, transition: 'opacity .4s' }}>
+                <span className="truncate" dir="auto">{item.title}</span>
+                <span className="inline-flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--accent)' }}>
+                  <Eye className="h-3.5 w-3.5" aria-hidden="true" /> {t('lp_tpl_preview')}
+                </span>
+              </figcaption>
+            </figure>
+          )
+        })}
+      </div>
+
+      <div className="mt-8 flex justify-center gap-2" dir="ltr">
+        {[{ d: -1, label: t('lp_tpl_prev'), Icon: ChevronLeft }, { d: 1, label: t('lp_tpl_next'), Icon: ChevronRight }].map(({ d, label, Icon }) => (
+          <button
+            key={d}
+            type="button"
+            aria-label={label}
+            onClick={() => go(d)}
+            className="grid h-10 w-10 place-items-center transition-colors"
+            style={{ borderRadius: 4, background: 'var(--panel-bg)', border: '1px solid var(--panel-border)', color: 'var(--text-primary)' }}
+          >
+            <Icon className="h-4 w-4" aria-hidden="true" />
+          </button>
+        ))}
       </div>
     </section>
   )

@@ -1,189 +1,102 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import {
-  LayoutTemplate, Upload, Languages, AudioLines, Wand2, Send, ArrowRight,
-} from 'lucide-react'
+import { useRef } from 'react'
+import { LayoutTemplate, Upload, Languages, AudioLines, Wand2, Send } from 'lucide-react'
 import { useTranslation, type DictKey } from '@/lib/i18n'
-
-const ease = [0.22, 1, 0.36, 1] as const
-const INTERVAL = 3800
+import { SplitWords } from './motion/SplitWords'
+import { gsap, prefersReducedMotion, useIsoLayoutEffect } from './motion/gsap'
 
 type Step = {
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>
   t: DictKey; d: DictKey; img: string
 }
 const STEPS: Step[] = [
-  { icon: LayoutTemplate, t: 'lp_step_1_t', d: 'lp_step_1_d', img: '/screenshots/step-1.png' },
-  { icon: Upload,         t: 'lp_step_2_t', d: 'lp_step_2_d', img: '/screenshots/step-2.png' },
-  { icon: Languages,      t: 'lp_step_3_t', d: 'lp_step_3_d', img: '/screenshots/step-3.png' },
-  { icon: AudioLines,     t: 'lp_step_4_t', d: 'lp_step_4_d', img: '/screenshots/step-4.png' },
-  { icon: Wand2,          t: 'lp_step_5_t', d: 'lp_step_5_d', img: '/screenshots/step-5.png' },
-  { icon: Send,           t: 'lp_step_6_t', d: 'lp_step_6_d', img: '/screenshots/step-6.png' },
+  { icon: LayoutTemplate, t: 'lp_step_1_t', d: 'lp_step_1_d', img: '/screenshots/noir/dashboard.png' },
+  { icon: Upload,         t: 'lp_step_2_t', d: 'lp_step_2_d', img: '/screenshots/noir/projects.png' },
+  { icon: Languages,      t: 'lp_step_3_t', d: 'lp_step_3_d', img: '/screenshots/noir/transcription.png' },
+  { icon: AudioLines,     t: 'lp_step_4_t', d: 'lp_step_4_d', img: '/screenshots/noir/dubbing.png' },
+  { icon: Wand2,          t: 'lp_step_5_t', d: 'lp_step_5_d', img: '/screenshots/noir/studio-video.png' },
+  { icon: Send,           t: 'lp_step_6_t', d: 'lp_step_6_d', img: '/screenshots/noir/studio-photo.png' },
 ]
 
-/** Faux preview shown until a real screenshot is dropped into /public/screenshots. */
-function FauxPreview({ index }: { index: number }) {
-  const { icon: Icon } = STEPS[index]
-  return (
-    <div className="relative h-full w-full overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: 'var(--gradient-mesh)', opacity: 0.5 }} />
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: 'radial-gradient(60% 55% at 50% 35%, rgba(var(--accent-rgb),0.22), transparent 70%)' }} />
-      <div className="relative z-10 grid place-items-center h-full p-8">
-        <motion.div
-          initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.4, ease }}
-          className="grid place-items-center rounded-3xl"
-          style={{
-            width: 108, height: 108, background: 'var(--gradient-brand)',
-            boxShadow: '0 18px 50px rgba(var(--accent-rgb),0.45), inset 0 1px 0 rgba(255,255,255,0.4)',
-            border: '1px solid rgba(255,255,255,0.3)',
-          }}
-        >
-          <Icon className="h-12 w-12" style={{ color: '#fff' }} aria-hidden="true" />
-        </motion.div>
-      </div>
-      <div aria-hidden="true" className="absolute top-6 start-6 end-6 space-y-2 opacity-70">
-        <div className="h-2.5 rounded-full" style={{ width: '38%', background: 'rgba(var(--accent-rgb),0.5)' }} />
-        <div className="h-2 rounded-full" style={{ width: '64%', background: 'var(--border-active)' }} />
-      </div>
-    </div>
-  )
-}
+/** Sticky offset of the first card and the step between stacked cards (px). */
+const TOP = 96
+const STEP = 14
 
-/** Real screenshot with graceful fallback to the faux preview on 404/error. */
-function StepPreview({ index }: { index: number }) {
-  const [errored, setErrored] = useState(false)
-  const { img, t } = STEPS[index]
-
-  if (errored) return <FauxPreview index={index} />
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={img}
-      alt=""
-      onError={() => setErrored(true)}
-      className="h-full w-full object-cover object-top"
-      style={{ display: 'block' }}
-      data-step={t}
-    />
-  )
-}
-
+/**
+ * The workflow as stacking cards: each step sticks a little below the previous one, and the
+ * cards underneath sink back (smaller, dimmer) as the next one slides over them.
+ */
 export function HowItWorks() {
   const { t } = useTranslation()
-  const reduceMotion = useReducedMotion()
-  const [active, setActive] = useState(2)
-  const [paused, setPaused] = useState(false)
+  const list = useRef<HTMLDivElement>(null)
 
-  // auto-cycle; resets on every active change (manual or auto), pauses on hover/focus
-  useEffect(() => {
-    if (reduceMotion || paused) return
-    const id = setInterval(() => setActive((a) => (a + 1) % STEPS.length), INTERVAL)
-    return () => clearInterval(id)
-  }, [active, paused, reduceMotion])
+  useIsoLayoutEffect(() => {
+    const el = list.current
+    if (!el || prefersReducedMotion()) return
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>('[data-stack]', el)
+      cards.forEach((card, i) => {
+        const next = cards[i + 1]
+        if (!next) return
+        const depth = cards.length - 1 - i
+        gsap.fromTo(card.firstElementChild, { scale: 1, filter: 'brightness(1)' }, {
+          scale: 1 - Math.min(depth, 3) * 0.035,
+          filter: 'brightness(0.72)',
+          ease: 'none',
+          scrollTrigger: { trigger: next, start: `top ${TOP + (i + 1) * STEP + 380}px`, end: `top ${TOP + (i + 1) * STEP}px`, scrub: true },
+        })
+      })
+    }, el)
+    return () => ctx.revert()
+  }, [])
 
   return (
-    <section id="how" className="section scroll-mt-24" style={{ background: 'var(--bg-1)' }}>
+    <section id="how" className="section scroll-mt-24">
       <div className="landing-shell">
         <div className="max-w-2xl mx-auto text-center mb-12 md:mb-16">
           <span className="eyebrow">{t('lp_steps_eyebrow')}</span>
-          <h2 className="display-2 mt-5" style={{ color: 'var(--text-primary)' }}>{t('lp_steps_title')}</h2>
+          <SplitWords className="display-2 mt-5" style={{ color: 'var(--text-primary)' }} parts={[t('lp_steps_title')]} />
           <p className="lead mt-4">{t('lp_steps_sub')}</p>
         </div>
 
-        <div
-          className="grid lg:grid-cols-[minmax(0,420px)_1fr] gap-5 rounded-3xl p-3 sm:p-4"
-          style={{ background: 'var(--bg-2)', border: '1px solid var(--border-subtle)', boxShadow: 'var(--shadow-soft)' }}
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          onFocusCapture={() => setPaused(true)}
-          onBlurCapture={() => setPaused(false)}
-        >
-          {/* ── Step list ── */}
-          <div role="tablist" aria-label={t('lp_steps_title')} className="flex flex-col gap-2">
-            {STEPS.map((s, i) => {
-              const on = i === active
-              const Icon = s.icon
-              return (
-                <button
-                  key={s.t}
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => setActive(i)}
-                  className="relative flex items-center gap-3 rounded-2xl px-4 py-3.5 text-start transition-all duration-200 overflow-hidden"
+        <div ref={list} className="relative">
+          {STEPS.map((s, i) => {
+            const Icon = s.icon
+            return (
+              <div key={s.t} data-stack className="sticky pb-6" style={{ top: TOP + i * STEP }}>
+                <article
+                  className="grid items-stretch gap-0 overflow-hidden md:grid-cols-[0.9fr_1.4fr]"
                   style={{
-                    background: on ? 'var(--accent-dim)' : 'transparent',
-                    border: `1px solid ${on ? 'rgba(var(--accent-rgb),0.35)' : 'transparent'}`,
+                    transformOrigin: '50% 0%',
+                    borderRadius: 24,
+                    border: '1px solid var(--panel-border)',
+                    background: 'var(--bg-1)',
+                    boxShadow: '0 -18px 50px rgba(0,0,0,0.28)',
                   }}
-                  onMouseEnter={(e) => { if (!on) e.currentTarget.style.background = 'var(--bg-3)' }}
-                  onMouseLeave={(e) => { if (!on) e.currentTarget.style.background = 'transparent' }}
                 >
-                  <span
-                    className="grid place-items-center rounded-xl shrink-0 transition-colors"
-                    style={{
-                      width: 36, height: 36,
-                      background: on ? 'var(--accent)' : 'var(--bg-3)',
-                      color: on ? '#fff' : 'var(--text-muted)',
-                    }}
-                    aria-hidden="true"
-                  >
-                    <Icon className="h-[18px] w-[18px]" />
-                  </span>
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-sm font-semibold truncate" style={{ color: on ? 'var(--text-primary)' : 'var(--text-secondary)' }}>
-                      {t(s.t)}
-                    </span>
-                  </span>
-                  {on && <ArrowRight className="h-4 w-4 rtl:-scale-x-100 shrink-0" style={{ color: 'var(--accent)' }} aria-hidden="true" />}
-
-                  {/* auto-advance progress bar */}
-                  {on && !reduceMotion && !paused && (
-                    <motion.span
-                      key={active}
-                      aria-hidden="true"
-                      className="absolute bottom-0 start-0 h-[3px] rounded-full"
-                      style={{ background: 'var(--accent)' }}
-                      initial={{ width: '0%' }}
-                      animate={{ width: '100%' }}
-                      transition={{ duration: INTERVAL / 1000, ease: 'linear' }}
-                    />
-                  )}
-                </button>
-              )
-            })}
-          </div>
-
-          {/* ── Preview panel ── */}
-          <div
-            className="relative rounded-2xl overflow-hidden flex flex-col"
-            style={{ background: 'var(--bg-1)', border: '1px solid var(--border-subtle)' }}
-          >
-            <div className="relative flex-1" style={{ minHeight: 'clamp(280px, 30vw, 380px)' }}>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={active}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.25 }}
-                  className="absolute inset-0"
-                >
-                  <StepPreview index={active} />
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* caption bar */}
-            <div className="relative z-10 p-5 sm:p-6" style={{ borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-2)' }}>
-              <span className="inline-flex items-center gap-2 rounded-md px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider mb-2"
-                style={{ background: 'var(--accent-dim)', color: 'var(--accent)' }}>
-                {t('lp_step_badge')} {active + 1}
-              </span>
-              <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>{t(STEPS[active].t)}</h3>
-              <p className="text-sm mt-1.5 leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t(STEPS[active].d)}</p>
-            </div>
-          </div>
+                  <div className="flex flex-col justify-between gap-8 p-7 sm:p-9">
+                    <div className="flex items-center justify-between">
+                      <span className="grid h-11 w-11 place-items-center rounded-2xl" style={{ background: 'rgba(var(--accent-rgb),0.12)', border: '1px solid rgba(var(--accent-rgb),0.25)' }}>
+                        <Icon className="h-5 w-5" style={{ color: 'var(--accent)' }} aria-hidden="true" />
+                      </span>
+                      <span className="noir-mono text-[12px]" style={{ color: 'var(--text-muted)' }}>
+                        {t('lp_step_badge')} {String(i + 1).padStart(2, '0')} / {String(STEPS.length).padStart(2, '0')}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="text-[22px] sm:text-[26px] font-bold leading-tight" style={{ color: 'var(--text-primary)' }}>{t(s.t)}</h3>
+                      <p className="mt-3 text-[15px] leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{t(s.d)}</p>
+                    </div>
+                  </div>
+                  <div className="relative min-h-[220px] md:min-h-[340px]" style={{ background: 'var(--bg-0)' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={s.img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+                  </div>
+                </article>
+              </div>
+            )
+          })}
         </div>
       </div>
     </section>

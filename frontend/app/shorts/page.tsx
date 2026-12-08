@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useRef, useCallback, useEffect } from 'react'
-import dynamic from 'next/dynamic'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Loader2, AlertCircle, Download,
@@ -11,22 +10,8 @@ import { shortsApi, mediaApi } from '@/lib/api'
 import { useTranslation, DictKey } from '@/lib/i18n'
 import ToolNav from '@/components/layout/ToolNav'
 
-const BeamFallback = () => (
-  <div style={{ position: 'absolute', inset: 0, display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>
-    <div style={{ position: 'absolute', top: 0, width: 2, height: '55%', background: 'linear-gradient(to bottom, rgba(var(--accent-rgb),0.85) 0%, rgba(var(--accent-rgb),0) 100%)', boxShadow: '0 0 12px 3px rgba(var(--accent-rgb),0.35), 0 0 40px 8px rgba(var(--accent-rgb),0.12)' }} />
-  </div>
-)
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const LaserFlow = dynamic<any>(
-  () => import('@/components/LaserFlow.jsx').then((m) => ({ default: m.LaserFlow })),
-  { ssr: false, loading: BeamFallback }
-)
 
-const DotField = dynamic<Record<string, unknown>>(
-  () => import('@/components/DotField.jsx'),
-  { ssr: false }
-)
 
 /* ── Types ──────────────────────────────────────────────────────────────── */
 interface Clip {
@@ -235,21 +220,8 @@ export default function ShortsPage() {
 
   /* ── Render ──────────────────────────────────────────────────────────── */
   return (
-    <div className="relative min-h-screen overflow-x-hidden rail-offset"
-      style={{ background: 'linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 60%, var(--bg-0) 100%)' }}>
-
-      <div className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0.55 }}>
-        <DotField dotRadius={2} dotSpacing={24} gradientFrom="rgba(var(--accent-rgb),0.1)"
-          gradientTo="rgba(0,80,200,0.5)" bulgeOnly bulgeStrength={90} cursorRadius={260}
-          glowColor="rgba(var(--accent-rgb),0.1)" glowRadius={120} waveAmplitude={2} />
-      </div>
-
-      <div className="pointer-events-none absolute top-0 left-0 right-0 z-0"
-        style={{ height: '60vh', maskImage: 'linear-gradient(to bottom, black 50%, transparent 100%)', WebkitMaskImage: 'linear-gradient(to bottom, black 50%, transparent 100%)' }}>
-        <LaserFlow color="var(--accent)" flowSpeed={1} verticalSizing={1} horizontalSizing={0.2}
-          fogIntensity={0} fogScale={0} wispIntensity={2} wispDensity={2} decay={2}
-          falloffStart={0.5} horizontalBeamOffset={-0.01} verticalBeamOffset={-0.08} flowStrength={0.25} />
-      </div>
+    <div className="noir-app noir-page">
+      <div className="noir-beams" aria-hidden="true" />
 
       <ToolNav />
 
@@ -313,7 +285,7 @@ export default function ShortsPage() {
               ) : (
                 <div dir="ltr" className="flex items-center gap-3 rounded-2xl px-4 py-4"
                   style={{ border: '1px solid rgba(var(--fg-rgb),0.12)', background: 'rgba(var(--fg-rgb),0.02)' }}>
-                  <Youtube className="h-5 w-5 shrink-0" style={{ color: '#ff4d4d' }} />
+                  <Youtube className="h-5 w-5 shrink-0" style={{ color: 'var(--accent)' }} />
                   <input value={youtubeUrl} onChange={(e) => setYoutubeUrl(e.target.value)}
                     placeholder={t('sh_youtube_ph')} className="flex-1 bg-transparent outline-none text-[var(--text-primary)] text-sm"
                     style={{ color: 'var(--text-primary)' }} />
@@ -340,15 +312,15 @@ export default function ShortsPage() {
 
               {error && (
                 <div className="flex items-center gap-2 mt-5 text-sm rounded-xl px-4 py-3"
-                  style={{ background: 'rgba(255,60,60,0.08)', border: '1px solid rgba(255,60,60,0.25)', color: '#ff8a8a' }}>
+                  style={{ background: 'rgba(var(--accent-rgb),0.08)', border: '1px solid rgba(var(--accent-rgb),0.25)', color: 'var(--accent)' }}>
                   <AlertCircle className="h-4 w-4 shrink-0" /> {error}
                 </div>
               )}
 
               <button onClick={start}
                 className="w-full mt-6 flex items-center justify-center gap-2 rounded-xl py-3.5 font-semibold transition-all"
-                style={{ background: canStart ? 'linear-gradient(90deg, var(--accent-hover), var(--accent))' : 'rgba(var(--fg-rgb),0.06)',
-                         color: canStart ? 'var(--primary-foreground)' : 'rgba(var(--fg-rgb),0.4)',
+                style={{ background: canStart ? 'var(--accent-solid)' : 'rgba(var(--fg-rgb),0.06)',
+                         color: canStart ? 'var(--on-accent)' : 'rgba(var(--fg-rgb),0.4)',
                          boxShadow: canStart ? '0 0 24px rgba(var(--accent-rgb),0.25)' : 'none' }}>
                 <Scissors className="h-4 w-4" /> {t('sh_start')}
               </button>
@@ -364,10 +336,10 @@ export default function ShortsPage() {
 
               {activeJob.status === 'failed' && (activeJob.clips?.length ?? 0) === 0 ? (
                 <div className="flex flex-col items-center gap-3 text-center py-16">
-                  <AlertCircle className="h-8 w-8" style={{ color: '#ff8a8a' }} />
-                  <p className="text-sm max-w-md" style={{ color: '#ff8a8a' }}>{error || activeJob.error_message || t('sh_failed')}</p>
+                  <AlertCircle className="h-8 w-8" style={{ color: 'var(--accent)' }} />
+                  <p className="text-sm max-w-md" style={{ color: 'var(--accent)' }}>{error || activeJob.error_message || t('sh_failed')}</p>
                   <button onClick={reset} className="mt-2 flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium"
-                    style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))', color: 'var(--primary-foreground)' }}>
+                    style={{ background: 'var(--accent-solid)', color: 'var(--on-accent)' }}>
                     <Plus className="h-4 w-4" /> {t('sh_new')}
                   </button>
                 </div>
@@ -418,7 +390,7 @@ function LiveHeader({ job, t, onReset }: {
       </div>
       <button onClick={onReset}
         className="flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium shrink-0"
-        style={{ background: 'linear-gradient(90deg, var(--accent-hover), var(--accent))', color: 'var(--primary-foreground)' }}>
+        style={{ background: 'var(--accent-solid)', color: 'var(--on-accent)' }}>
         <Plus className="h-4 w-4" /> {t('sh_new')}
       </button>
     </div>
@@ -457,10 +429,10 @@ function SkeletonCard({ index, aspect, stage, done, t }: {
 function FailedCard({ aspect, t }: { aspect: string; t: (k: DictKey) => string }) {
   return (
     <div className="rounded-2xl overflow-hidden flex flex-col"
-      style={{ border: '1px solid rgba(255,60,60,0.2)', background: 'rgba(255,60,60,0.03)' }}>
+      style={{ border: '1px solid rgba(var(--accent-rgb),0.2)', background: 'rgba(var(--accent-rgb),0.03)' }}>
       <div className="flex flex-col items-center justify-center gap-2 px-4" style={{ aspectRatio: aspectCss(aspect) }}>
-        <AlertCircle className="h-6 w-6" style={{ color: '#ff8a8a' }} />
-        <p className="text-xs text-center" style={{ color: '#ff8a8a' }}>{t('sh_clip_failed')}</p>
+        <AlertCircle className="h-6 w-6" style={{ color: 'var(--accent)' }} />
+        <p className="text-xs text-center" style={{ color: 'var(--accent)' }}>{t('sh_clip_failed')}</p>
       </div>
     </div>
   )
@@ -477,7 +449,7 @@ function ClipCard({ clip, aspect, t }: {
       <div className="relative bg-black" style={{ aspectRatio: aspectCss(aspect) }}>
         <video src={clip.output_url!} controls className="w-full h-full object-contain bg-black" />
         <div className="absolute top-2 left-2 flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold"
-          style={{ background: 'rgba(0,0,0,0.6)', color: '#ffce6b', backdropFilter: 'blur(4px)' }}>
+          style={{ background: 'rgba(0,0,0,0.6)', color: 'var(--text-secondary)', backdropFilter: 'blur(4px)' }}>
           <Flame className="h-3 w-3" /> {clip.score}
         </div>
       </div>
@@ -545,10 +517,10 @@ function JobList({ jobs, t, onOpen, onDelete }: {
 
 function StatusBadge({ status, t }: { status: ShortsJob['status']; t: (k: DictKey) => string }) {
   const map: Record<ShortsJob['status'], { label: string; color: string; bg: string }> = {
-    pending:    { label: '…',                color: '#ffd27a', bg: 'rgba(255,180,0,0.12)' },
-    processing: { label: t('sh_processing'), color: '#7ad0ff', bg: 'rgba(var(--accent-rgb),0.12)' },
-    completed:  { label: '✓',                color: '#7affb0', bg: 'rgba(0,255,140,0.10)' },
-    failed:     { label: '✕',                color: '#ff8a8a', bg: 'rgba(255,60,60,0.12)' },
+    pending:    { label: '…',                color: 'var(--text-secondary)', bg: 'rgba(var(--fg-rgb),0.12)' },
+    processing: { label: t('sh_processing'), color: 'var(--text-primary)', bg: 'rgba(var(--accent-rgb),0.12)' },
+    completed:  { label: '✓',                color: 'var(--accent)', bg: 'rgba(var(--accent-rgb),0.10)' },
+    failed:     { label: '✕',                color: 'var(--accent)', bg: 'rgba(var(--accent-rgb),0.12)' },
   }
   const s = map[status]
   return (

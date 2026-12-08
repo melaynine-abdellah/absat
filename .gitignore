@@ -24,6 +24,9 @@ __pycache__/
 
 # Runtime uploads and generated media
 media/
+!/media/
+/media/vid/
+/media/shots/
 *.sqlite3
 db.sqlite3
 
@@ -31,9 +34,11 @@ db.sqlite3
 documantation*/
 documentation*/
 docs/
+!/docs/
 *.docx
 *.pdf
 screens/
+!.portfolio/screens/
 
 # Tooling artifacts
 testsprite_tests/tmp/

@@ -7,7 +7,6 @@ import {
   Languages, Video, Settings, BellOff,
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Input } from '@/components/ui/input'
 import { AutosaveStatus } from '@/components/shared/AutosaveStatus'
 import { adminApi } from '@/lib/api'
 import { getUser } from '@/lib/auth'
@@ -118,58 +117,45 @@ export function TopBar({
   }
 
   return (
-    <header
-      className="topbar-fx sticky top-0 z-30 flex items-center gap-4 ps-[68px] md:ps-6 pe-6 shrink-0"
-      style={{
-        height: 'var(--topbar-height)',
-        borderBottom: '1px solid var(--border-subtle)',
-        background: 'var(--glass-bg)',
-        backdropFilter: 'blur(16px) saturate(180%)',
-      }}
-    >
-      {/* Title block */}
+    <header className="relative z-30 flex flex-wrap items-center gap-x-4 gap-y-3 px-3 sm:px-6 pt-3 pb-3 shrink-0">
+      {/* Title block — large, light display type */}
       {(title || subtitle) && (
-        <div className="shrink-0 hidden md:block">
+        <div className="shrink-0 min-w-0">
           {title && (
-            <h1 className="text-lg font-extrabold text-[var(--text-primary)] leading-tight tracking-tight text-glow">{title}</h1>
+            <h1 className="noir-display text-[24px] sm:text-[30px] text-[var(--text-primary)]">{title}</h1>
           )}
           {subtitle && (
-            <p className="text-[13px] text-[var(--text-muted)] mt-0.5 leading-tight">{subtitle}</p>
+            <p className="text-[13px] text-[var(--text-muted)] mt-1.5 leading-tight">{subtitle}</p>
           )}
         </div>
       )}
 
-      {/* Search */}
+      {/* Search pill */}
       {showSearch && (
-        <div className="flex-1 max-w-sm" role="search">
-          <Input
-            placeholder={t('search')}
-            value={query}
-            onChange={handleQueryChange}
-            onFocus={() => setFocused(true)}
-            onBlur={() => setFocused(false)}
-            aria-label={t('search')}
-            leftIcon={<Search className="h-4 w-4" aria-hidden="true" />}
-            rightIcon={
-              query ? (
-                <button
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={clearSearch}
-                  aria-label="Clear search"
-                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-0.5"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              ) : !focused ? (
-                <span
-                  aria-hidden="true"
-                  className="flex items-center gap-0.5 text-[11px] text-[var(--text-muted)] border border-[var(--border-default)] rounded px-1.5 py-0.5 select-none"
-                >
-                  <Command className="h-2.5 w-2.5" />K
-                </span>
-              ) : undefined
-            }
-          />
+        <div className="flex-1 min-w-[220px] max-w-[440px] md:ms-4" role="search">
+          <label className="flex items-center gap-2.5 h-10 rounded-full px-4"
+            style={{ background: 'var(--panel-bg)', border: '1px solid var(--panel-border)', backdropFilter: 'blur(16px)' }}>
+            <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+            <input
+              placeholder={t('search')}
+              value={query}
+              onChange={handleQueryChange}
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
+              aria-label={t('search')}
+              className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+            />
+            {query ? (
+              <button onMouseDown={(e) => e.preventDefault()} onClick={clearSearch} aria-label="Clear search"
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)] p-1">
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            ) : !focused ? (
+              <span aria-hidden="true" className="flex items-center gap-0.5 text-[11px] text-[var(--text-muted)] select-none">
+                <Command className="h-2.5 w-2.5" />K
+              </span>
+            ) : null}
+          </label>
         </div>
       )}
 
@@ -189,13 +175,13 @@ export function TopBar({
           aria-expanded={notifOpen}
           aria-controls={notifPanelId}
           aria-haspopup="dialog"
-          className="relative icon-btn rounded-lg"
+          className="relative noir-round"
         >
           <Bell className="h-4 w-4" aria-hidden="true" />
           {hasNew && (
             <span
               aria-hidden="true"
-              className="absolute top-2 right-2 h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
+              className="absolute top-[11px] end-[12px] h-[7px] w-[7px] rounded-full bg-[var(--accent-solid)]"
             />
           )}
         </button>
@@ -211,7 +197,7 @@ export function TopBar({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.16 }}
-              className="absolute end-0 top-12 w-80 bg-[var(--bg-2)] border border-[var(--border-default)] rounded-2xl z-50 overflow-hidden"
+              className="absolute end-0 top-14 w-80 bg-[var(--popover)] border border-[var(--border-default)] rounded-[22px] z-50 overflow-hidden"
               style={{ boxShadow: 'var(--shadow-lg)' }}
             >
               {/* Panel header */}

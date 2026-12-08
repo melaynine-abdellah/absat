@@ -43,30 +43,30 @@ const GRADIENT_BY_TYPE: Record<string, string> = {
 const PATTERN_BY_TYPE: Record<string, React.ReactNode> = {
   news_image: (
     <svg className="absolute inset-0 w-full h-full" viewBox="0 0 280 176" fill="none" preserveAspectRatio="xMidYMid slice">
-      <rect x="20" y="20" width="240" height="10" rx="3" fill="#3F9BD0" opacity="0.18"/>
-      <rect x="20" y="38" width="160" height="5" rx="2" fill="#3F9BD0" opacity="0.10"/>
-      <rect x="20" y="50" width="200" height="5" rx="2" fill="#3F9BD0" opacity="0.07"/>
-      <rect x="20" y="70" width="240" height="80" rx="6" fill="#3F9BD0" opacity="0.04"/>
-      <rect x="20" y="70" width="240" height="80" rx="6" stroke="#3F9BD0" strokeWidth="0.5" opacity="0.12"/>
-      <text x="140" y="116" textAnchor="middle" fill="#3F9BD0" fontSize="11" opacity="0.28" fontWeight="700" letterSpacing="3">ᴺᴱᵂˢ</text>
-      <line x1="20" y1="162" x2="260" y2="162" stroke="#3F9BD0" strokeWidth="1.5" opacity="0.25"/>
+      <rect x="20" y="20" width="240" height="10" rx="3" fill="var(--accent)" opacity="0.18"/>
+      <rect x="20" y="38" width="160" height="5" rx="2" fill="var(--accent)" opacity="0.10"/>
+      <rect x="20" y="50" width="200" height="5" rx="2" fill="var(--accent)" opacity="0.07"/>
+      <rect x="20" y="70" width="240" height="80" rx="6" fill="var(--accent)" opacity="0.04"/>
+      <rect x="20" y="70" width="240" height="80" rx="6" stroke="var(--accent)" strokeWidth="0.5" opacity="0.12"/>
+      <text x="140" y="116" textAnchor="middle" fill="var(--accent)" fontSize="11" opacity="0.28" fontWeight="700" letterSpacing="3">ᴺᴱᵂˢ</text>
+      <line x1="20" y1="162" x2="260" y2="162" stroke="var(--accent)" strokeWidth="1.5" opacity="0.25"/>
     </svg>
   ),
   social_post: (
     <svg className="absolute inset-0 w-full h-full" viewBox="0 0 280 176" fill="none" preserveAspectRatio="xMidYMid slice">
-      <rect x="30" y="14" width="220" height="148" rx="12" fill="#3B82F6" opacity="0.04" stroke="#3B82F6" strokeWidth="0.5" strokeOpacity="0.15"/>
-      <circle cx="140" cy="74" r="28" fill="#3B82F6" opacity="0.08" stroke="#3B82F6" strokeWidth="0.5" strokeOpacity="0.20"/>
-      <rect x="70" y="114" width="140" height="7" rx="3.5" fill="#3B82F6" opacity="0.14"/>
-      <rect x="95" y="126" width="90" height="5" rx="2.5" fill="#3B82F6" opacity="0.09"/>
+      <rect x="30" y="14" width="220" height="148" rx="12" fill="var(--text-secondary)" opacity="0.04" stroke="var(--text-secondary)" strokeWidth="0.5" strokeOpacity="0.15"/>
+      <circle cx="140" cy="74" r="28" fill="var(--text-secondary)" opacity="0.08" stroke="var(--text-secondary)" strokeWidth="0.5" strokeOpacity="0.20"/>
+      <rect x="70" y="114" width="140" height="7" rx="3.5" fill="var(--text-secondary)" opacity="0.14"/>
+      <rect x="95" y="126" width="90" height="5" rx="2.5" fill="var(--text-secondary)" opacity="0.09"/>
     </svg>
   ),
   video: (
     <svg className="absolute inset-0 w-full h-full" viewBox="0 0 280 176" fill="none" preserveAspectRatio="xMidYMid slice">
-      <rect x="14" y="14" width="252" height="148" rx="8" fill="#A855F7" opacity="0.04" stroke="#A855F7" strokeWidth="0.5" strokeOpacity="0.14"/>
-      <polygon points="118,62 118,114 172,88" fill="#A855F7" opacity="0.18"/>
-      <circle cx="140" cy="88" r="36" stroke="#A855F7" strokeWidth="0.75" opacity="0.14"/>
-      <rect x="14" y="146" width="252" height="16" rx="4" fill="#A855F7" opacity="0.07"/>
-      <rect x="14" y="146" width="126" height="16" rx="4" fill="#A855F7" opacity="0.10"/>
+      <rect x="14" y="14" width="252" height="148" rx="8" fill="var(--text-muted)" opacity="0.04" stroke="var(--text-muted)" strokeWidth="0.5" strokeOpacity="0.14"/>
+      <polygon points="118,62 118,114 172,88" fill="var(--text-muted)" opacity="0.18"/>
+      <circle cx="140" cy="88" r="36" stroke="var(--text-muted)" strokeWidth="0.75" opacity="0.14"/>
+      <rect x="14" y="146" width="252" height="16" rx="4" fill="var(--text-muted)" opacity="0.07"/>
+      <rect x="14" y="146" width="126" height="16" rx="4" fill="var(--text-muted)" opacity="0.10"/>
     </svg>
   ),
 }
@@ -160,7 +160,8 @@ export function TemplateCard({ template, onUse, onPreview }: TemplateCardProps) 
         onContextMenu={(e) => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY }) }}
       >
         {/* ── Preview area ─────────────────────────────────────────────── */}
-        <div className="relative overflow-hidden" style={{ height: 168, background: bg }}>
+        <div className="relative overflow-hidden" style={{ height: 128 }}>
+          <div className="tpl-preview absolute inset-0" style={{ background: bg }}>
           {template.thumbnail ? (
             <img
               src={template.thumbnail}
@@ -172,6 +173,7 @@ export function TemplateCard({ template, onUse, onPreview }: TemplateCardProps) 
           ) : (
             pattern
           )}
+          </div>
 
           {/* Futuristic HUD scan line + corner brackets (hover) */}
           <span className="card-scan" aria-hidden="true" />
@@ -224,10 +226,10 @@ export function TemplateCard({ template, onUse, onPreview }: TemplateCardProps) 
         </div>
 
         {/* ── Info area ────────────────────────────────────────────────── */}
-        <div className="p-3.5">
+        <div className="px-3 pt-2.5 pb-2.5">
           {/* Title + type badge */}
-          <div className="flex items-start gap-2 mb-2">
-            <h3 className="flex-1 text-[13px] font-semibold text-[var(--text-primary)] leading-snug truncate">
+          <div className="flex items-start gap-2 mb-1.5">
+            <h3 className="flex-1 text-[13px] font-medium text-[var(--text-primary)] leading-snug truncate">
               {template.title}
             </h3>
             <Badge variant={badgeVariantMap[template.template_type] ?? 'gold'} className="shrink-0 mt-px">
@@ -237,25 +239,25 @@ export function TemplateCard({ template, onUse, onPreview }: TemplateCardProps) 
 
           {/* Description */}
           {template.description && (
-            <p className="text-[11px] text-[var(--text-muted)] line-clamp-2 leading-relaxed mb-3">
+            <p className="text-[11px] text-[var(--text-muted)] line-clamp-1 leading-relaxed mb-2">
               {template.description}
             </p>
           )}
 
           {/* Admin note to the designer */}
           {template.review_note && (
-            <div className="flex items-start gap-1.5 mb-3 px-2 py-1.5 rounded-lg bg-amber-400/10 border border-amber-400/20">
-              <MessageSquare className="h-3 w-3 text-amber-400 shrink-0 mt-0.5" />
-              <p dir="auto" style={{ unicodeBidi: 'plaintext' }} className="text-[11px] text-amber-300/90 leading-snug line-clamp-3">
+            <div className="flex items-start gap-1.5 mb-3 px-2 py-1.5 rounded-lg bg-[var(--accent-dim)] border border-[rgba(var(--accent-rgb),0.3)]">
+              <MessageSquare className="h-3 w-3 text-[var(--accent)] shrink-0 mt-0.5" />
+              <p dir="auto" style={{ unicodeBidi: 'plaintext' }} className="text-[11px] text-[var(--accent)] leading-snug line-clamp-3">
                 {template.review_note}
               </p>
             </div>
           )}
 
           {/* Meta row */}
-          <div className="flex items-center gap-3 pt-2.5 border-t border-[var(--border-subtle)]">
+          <div className="flex items-center gap-3 pt-2 border-t border-[var(--border-subtle)]">
             <span className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
-              <Star className="h-3 w-3 text-[var(--accent)] opacity-70" />
+              <Star className="h-3 w-3 opacity-70" />
               {template.usage_count}
             </span>
 
