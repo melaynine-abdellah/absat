@@ -34,6 +34,7 @@ docs/
 *.docx
 *.pdf
 screens/
+!.portfolio/screens/
 
 # Tooling artifacts
 testsprite_tests/tmp/
