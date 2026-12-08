@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<style>
+.fg{fill:#1f2328}.mu{fill:#59636e}.card{fill:#f6f8fa;stroke:#d1d9e0}.em{fill:#f6f8fa;stroke:#d9480f}
+.ln{stroke:#d1d9e0}.ar{stroke:#818b98}.arf{fill:#818b98}.ic{stroke:#59636e}.chip{fill:none;stroke:#d1d9e0}
+.ac{fill:#d9480f}.acs{stroke:#d9480f}.acc{fill:none;stroke:#d9480f}
+@media (prefers-color-scheme: dark){
+.fg{fill:#f0f6fc}.mu{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}.em{fill:#151b23;stroke:#ff6b2c}
+.ln{stroke:#3d444d}.ar{stroke:#656c76}.arf{fill:#656c76}.ic{stroke:#9198a1}.chip{fill:none;stroke:#3d444d}
+.ac{fill:#ff6b2c}.acs{stroke:#ff6b2c}.acc{fill:none;stroke:#ff6b2c}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arf" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<rect class="ac" x="0" y="9" width="10" height="10"/>
+<text class="mu" x="18" y="19" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">ARCHITECTURE</text>
+<text class="fg" x="0" y="52" font-size="24" font-weight="600" text-anchor="start">One web app, one API, the heavy work on the server</text>
+<text class="mu" x="0" y="80" font-size="15" font-weight="400" text-anchor="start">The browser never talks to an AI provider: every model call goes through Django, behind the user&#x27;s role.</text>
+<rect class="card" x="0" y="110" width="230" height="150" stroke-width="1"/>
+<text class="fg" x="16" y="137" font-size="15" font-weight="600" text-anchor="start">Browser</text>
+<text class="mu" x="16" y="160" font-size="13" font-weight="400" text-anchor="start">Next.js 15 · App Router</text>
+<text class="mu" x="16" y="178" font-size="13" font-weight="400" text-anchor="start">FR / AR, right to left</text>
+<text class="mu" x="16" y="196" font-size="13" font-weight="400" text-anchor="start">light and dark themes</text>
+<text class="mu" x="16" y="214" font-size="13" font-weight="400" text-anchor="start">JWT in every request</text>
+<rect class="em" x="0" y="290" width="230" height="130" stroke-width="1"/>
+<text class="fg" x="16" y="317" font-size="15" font-weight="600" text-anchor="start">Studios (iframe)</text>
+<text class="mu" x="16" y="340" font-size="13" font-weight="400" text-anchor="start">Absat Video · Absat Photo</text>
+<text class="mu" x="16" y="358" font-size="13" font-weight="400" text-anchor="start">Rust + egui → WebAssembly</text>
+<text class="mu" x="16" y="376" font-size="13" font-weight="400" text-anchor="start">postMessage bridge</text>
+<rect class="card" x="0" y="450" width="230" height="120" stroke-width="1"/>
+<text class="fg" x="16" y="477" font-size="15" font-weight="600" text-anchor="start">Landing page</text>
+<text class="mu" x="16" y="500" font-size="13" font-weight="400" text-anchor="start">GSAP motion,</text>
+<text class="mu" x="16" y="518" font-size="13" font-weight="400" text-anchor="start">real screens of the app</text>
+<rect class="ln" x="270" y="104" width="930" height="510" fill="none" stroke-width="1" stroke-dasharray="4 4"/>
+<text class="mu" x="292" y="132" font-size="12" font-weight="600" text-anchor="start" letter-spacing="2">DJANGO 5 · REST FRAMEWORK · SIMPLE JWT</text>
+<rect class="card" x="292" y="150" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="306" y="172" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">users</text>
+<text class="mu" x="306" y="191" font-size="12.5" font-weight="400" text-anchor="start">accounts, roles, e-mail</text>
+<rect class="card" x="518" y="150" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="532" y="172" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">projects</text>
+<text class="mu" x="532" y="191" font-size="12.5" font-weight="400" text-anchor="start">work in progress</text>
+<rect class="card" x="292" y="212" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="306" y="234" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">design_templates</text>
+<text class="mu" x="306" y="253" font-size="12.5" font-weight="400" text-anchor="start">library + review</text>
+<rect class="card" x="518" y="212" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="532" y="234" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">activity</text>
+<text class="mu" x="532" y="253" font-size="12.5" font-weight="400" text-anchor="start">audit, jobs, admin stats</text>
+<rect class="em" x="292" y="274" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="306" y="296" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">transcription</text>
+<text class="mu" x="306" y="315" font-size="12.5" font-weight="400" text-anchor="start">speech to text</text>
+<rect class="card" x="518" y="274" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="532" y="296" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">translation</text>
+<text class="mu" x="532" y="315" font-size="12.5" font-weight="400" text-anchor="start">text to Arabic</text>
+<rect class="em" x="292" y="336" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="306" y="358" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">dubbing</text>
+<text class="mu" x="306" y="377" font-size="12.5" font-weight="400" text-anchor="start">voice in another language</text>
+<rect class="card" x="518" y="336" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="532" y="358" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">voice_cloning</text>
+<text class="mu" x="532" y="377" font-size="12.5" font-weight="400" text-anchor="start">XTTS v2 · ElevenLabs</text>
+<rect class="card" x="292" y="398" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="306" y="420" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">live_translate</text>
+<text class="mu" x="306" y="439" font-size="12.5" font-weight="400" text-anchor="start">microphone, chunk by chunk</text>
+<rect class="em" x="518" y="398" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="532" y="420" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">shorts</text>
+<text class="mu" x="532" y="439" font-size="12.5" font-weight="400" text-anchor="start">long video → 9:16 clips</text>
+<rect class="em" x="292" y="460" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="306" y="482" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">editorial</text>
+<text class="mu" x="306" y="501" font-size="12.5" font-weight="400" text-anchor="start">AI writing assistant</text>
+<rect class="card" x="518" y="460" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="532" y="482" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">video</text>
+<text class="mu" x="532" y="501" font-size="12.5" font-weight="400" text-anchor="start">uploads and exports</text>
+<rect class="em" x="292" y="522" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="306" y="544" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">editor_api</text>
+<text class="mu" x="306" y="563" font-size="12.5" font-weight="400" text-anchor="start">files for the studios</text>
+<rect class="card" x="518" y="522" width="214" height="52" stroke-width="1"/>
+<text class="fg" x="532" y="544" font-size="13.5" font-weight="600" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">media_assets</text>
+<text class="mu" x="532" y="563" font-size="12.5" font-weight="400" text-anchor="start">uploads, Pexels</text>
+<rect class="card" x="770" y="150" width="410" height="150" stroke-width="1"/>
+<text class="fg" x="786" y="177" font-size="15" font-weight="600" text-anchor="start">Speech and AI engines</text>
+<text class="mu" x="786" y="200" font-size="13" font-weight="400" text-anchor="start">faster-whisper: transcription, live chunks</text>
+<text class="mu" x="786" y="218" font-size="13" font-weight="400" text-anchor="start">deep-translator: text to Arabic, French, English</text>
+<text class="mu" x="786" y="236" font-size="13" font-weight="400" text-anchor="start">edge-tts / XTTS v2 / ElevenLabs: voices</text>
+<text class="mu" x="786" y="254" font-size="13" font-weight="400" text-anchor="start">OpenCV + yt-dlp: face-aware vertical crops</text>
+<text class="mu" x="786" y="272" font-size="13" font-weight="400" text-anchor="start">OpenRouter or Ollama: the editorial LLM</text>
+<rect class="card" x="770" y="320" width="200" height="120" stroke-width="1"/>
+<text class="fg" x="786" y="347" font-size="15" font-weight="600" text-anchor="start">MySQL 8</text>
+<text class="mu" x="786" y="370" font-size="13" font-weight="400" text-anchor="start">users, projects,</text>
+<text class="mu" x="786" y="388" font-size="13" font-weight="400" text-anchor="start">templates, jobs,</text>
+<text class="mu" x="786" y="406" font-size="13" font-weight="400" text-anchor="start">audit trail</text>
+<rect class="card" x="980" y="320" width="200" height="120" stroke-width="1"/>
+<text class="fg" x="996" y="347" font-size="15" font-weight="600" text-anchor="start">Media storage</text>
+<text class="mu" x="996" y="370" font-size="13" font-weight="400" text-anchor="start">uploads, exports,</text>
+<text class="mu" x="996" y="388" font-size="13" font-weight="400" text-anchor="start">.fcproj / .pcraft</text>
+<text class="mu" x="996" y="406" font-size="13" font-weight="400" text-anchor="start">studio documents</text>
+<rect class="card" x="770" y="460" width="410" height="110" stroke-width="1"/>
+<text class="fg" x="786" y="487" font-size="15" font-weight="600" text-anchor="start">APScheduler</text>
+<text class="mu" x="786" y="510" font-size="13" font-weight="400" text-anchor="start">daily snapshots, weekly report,</text>
+<text class="mu" x="786" y="528" font-size="13" font-weight="400" text-anchor="start">anomaly checks, media retention</text>
+<path class="ar" d="M230 185 L288 185" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M230 355 C259.0 355, 259.0 548, 288 548" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<text class="mu" x="240" y="470" font-size="11" font-weight="500" text-anchor="start">saves</text>
+<path class="ar" d="M752 240 L766 225" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+<path class="ar" d="M752 380 L766 380" fill="none" stroke-width="1.5" marker-end="url(#a)"/>
+</svg>

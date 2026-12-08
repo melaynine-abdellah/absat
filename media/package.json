@@ -1,0 +1,13 @@
+{
+  "name": "absat-media",
+  "private": true,
+  "description": "Records Absat's video tour and draws the README's images.",
+  "type": "module",
+  "scripts": {
+    "rec": "node rec-tour.mjs",
+    "render": "node render.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
+  }
+}

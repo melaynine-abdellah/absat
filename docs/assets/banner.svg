@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<style>
+.fg{fill:#1f2328}.mu{fill:#59636e}.card{fill:#f6f8fa;stroke:#d1d9e0}.em{fill:#f6f8fa;stroke:#d9480f}
+.ln{stroke:#d1d9e0}.ar{stroke:#818b98}.arf{fill:#818b98}.ic{stroke:#59636e}.chip{fill:none;stroke:#d1d9e0}
+.ac{fill:#d9480f}.acs{stroke:#d9480f}.acc{fill:none;stroke:#d9480f}
+@media (prefers-color-scheme: dark){
+.fg{fill:#f0f6fc}.mu{fill:#9198a1}.card{fill:#151b23;stroke:#3d444d}.em{fill:#151b23;stroke:#ff6b2c}
+.ln{stroke:#3d444d}.ar{stroke:#656c76}.arf{fill:#656c76}.ic{stroke:#9198a1}.chip{fill:none;stroke:#3d444d}
+.ac{fill:#ff6b2c}.acs{stroke:#ff6b2c}.acc{fill:none;stroke:#ff6b2c}}
+</style>
+<style>.gl{stroke:#d0d7de}@media (prefers-color-scheme: dark){.gl{stroke:#2a313a}}</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="arf" d="M0 0 L10 5 L0 10 z"/></marker></defs>
+<defs>
+<pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
+<path class="gl" d="M26 0 H0 V26" fill="none" stroke-width="1"/>
+<animateTransform attributeName="patternTransform" type="translate" from="0 0" to="26 26" dur="9s" repeatCount="indefinite"/>
+</pattern>
+<radialGradient id="fade" cx="0.15" cy="0.5" r="0.9"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></radialGradient>
+<mask id="m"><rect width="1200" height="260" fill="url(#fade)"/></mask>
+<clipPath id="c"><rect width="1200" height="260"/></clipPath>
+</defs>
+<rect class="card" x="0.5" y="0.5" width="1199" height="259" stroke-width="1"/>
+<g clip-path="url(#c)"><g mask="url(#m)"><rect width="1200" height="260" fill="url(#grid)"/></g></g>
+<g><polygon points="103.0,187.5 194.0,240.0 194.0,234.0 103.0,181.5" fill="none" class="ar" stroke-width="1" stroke-dasharray="1.5 2.5"/><polygon points="258.9,202.5 194.0,240.0 194.0,234.0 258.9,196.5" fill="none" class="ar" stroke-width="1"/><polygon points="168.0,144.0 258.9,196.5 194.0,234.0 103.0,181.5" fill="none" class="ar" stroke-width="1"/></g>
+<g><polygon points="126.4,163.5 217.4,216.0 217.4,210.0 126.4,157.5" fill="none" class="ar" stroke-width="1" stroke-dasharray="1.5 2.5"/><polygon points="282.3,178.5 217.4,216.0 217.4,210.0 282.3,172.5" fill="none" class="ar" stroke-width="1"/><polygon points="191.4,120.0 282.3,172.5 217.4,210.0 126.4,157.5" fill="none" class="ar" stroke-width="1"/></g>
+<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -9;0 0" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/><polygon points="149.8,139.5 240.7,192.0 240.7,186.0 149.8,133.5" fill="none" class="acs" stroke-width="1"/><polygon points="305.7,154.5 240.7,192.0 240.7,186.0 305.7,148.5" fill="none" class="acs" stroke-width="1"/><polygon points="214.8,96.0 305.7,148.5 240.7,186.0 149.8,133.5" fill="none" class="acs" stroke-width="1"/></g>
+<rect class="ac" x="340" y="60" width="10" height="10"><animate attributeName="opacity" values="1;.25;1" dur="2.4s" repeatCount="indefinite"/></rect>
+<text class="mu" x="358" y="70" font-size="13" font-weight="600" text-anchor="start" letter-spacing="3">MEDIA PRODUCTION PLATFORM · FR / AR</text>
+<text class="fg" x="337" y="143" font-size="76" font-weight="700" text-anchor="start" letter-spacing="-1">Absat</text>
+<text class="mu" x="340" y="181" font-size="19" font-weight="400" text-anchor="start">Templates, video and photo studios, transcription, dubbing and AI, in one newsroom tool.</text>
+<text class="mu" x="340" y="219" font-size="14" font-weight="500" text-anchor="start">Next.js 15  ·  Django REST  ·  MySQL  ·  Rust → WebAssembly  ·  GSAP  ·  faster-whisper</text>
+</svg>
