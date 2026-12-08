@@ -98,7 +98,7 @@ function SuccessState({ onContinue }: { onContinue: () => void }) {
         transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
         className="flex justify-center"
       >
-        <CheckCircle className="h-12 w-12 text-emerald-400" />
+        <CheckCircle className="h-12 w-12 text-[var(--text-primary)]" />
       </motion.div>
       <div className="space-y-1.5">
         <h2 className="text-xl font-black text-[var(--text-primary)]">Email verified!</h2>
@@ -139,7 +139,7 @@ function ExpiredState({ email }: { email: string }) {
         </p>
       </div>
       {sent ? (
-        <div className="flex items-center gap-2 text-sm text-emerald-400 bg-emerald-400/10 border border-emerald-400/20 rounded-xl px-4 py-3">
+        <div className="flex items-center gap-2 text-sm text-[var(--text-primary)] bg-[rgba(var(--fg-rgb),0.07)] border border-[var(--panel-border)] rounded-xl px-4 py-3">
           <Mail className="h-4 w-4 shrink-0" />
           New verification email sent. Check your inbox.
         </div>

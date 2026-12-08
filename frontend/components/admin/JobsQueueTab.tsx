@@ -29,9 +29,9 @@ const TYPE_ICON: Record<string, React.ElementType> = {
 
 /* Soft colored tile per job type — keeps a long list colorful but light. */
 const TYPE_TILE: Record<string, string> = {
-  transcription: 'bg-pink-500/10 text-pink-400 ring-pink-500/20',
-  translation:   'bg-cyan-500/10 text-cyan-400 ring-cyan-500/20',
-  video:         'bg-purple-500/10 text-purple-400 ring-purple-500/20',
+  transcription: 'bg-[rgba(var(--fg-rgb),0.07)] text-[var(--text-secondary)] ring-[var(--panel-border)]',
+  translation:   'bg-[rgba(var(--fg-rgb),0.07)] text-[var(--text-secondary)] ring-[var(--panel-border)]',
+  video:         'bg-[rgba(var(--fg-rgb),0.07)] text-[var(--text-secondary)] ring-[var(--panel-border)]',
 }
 
 const STATUS_VARIANT: Record<string, BadgeVariant> = {
@@ -58,9 +58,9 @@ const SUMMARY_KEYS: Record<string, DictKey> = {
 }
 
 const SUMMARY_STYLE: Record<string, string> = {
-  pending: 'border-amber-400/20 bg-amber-400/10 text-amber-400',
-  processing: 'border-blue-400/20 bg-blue-400/10 text-blue-400',
-  completed: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-400',
+  pending: 'border-[rgba(var(--accent-rgb),0.3)] bg-[var(--accent-dim)] text-[var(--accent)]',
+  processing: 'border-[var(--panel-border)] bg-[rgba(var(--fg-rgb),0.07)] text-[var(--text-secondary)]',
+  completed: 'border-[var(--panel-border)] bg-[rgba(var(--fg-rgb),0.07)] text-[var(--text-primary)]',
   failed: 'border-red-400/20 bg-red-400/10 text-red-400',
 }
 

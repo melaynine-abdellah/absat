@@ -45,7 +45,7 @@ export function TopActiveUsers({ activity }: TopActiveUsersProps) {
       <CardHeader className="py-4 flex flex-row items-center gap-3">
         <div
           className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-white ring-1 ring-white/15"
-          style={{ background: 'linear-gradient(145deg, #FBBF24 0%, #D97706 100%)', boxShadow: '0 4px 12px -2px rgba(217,119,6,0.45), inset 0 1px 1px rgba(255,255,255,0.4)' }}
+          style={{ background: 'linear-gradient(145deg, var(--accent) 0%, var(--accent) 100%)', boxShadow: '0 4px 12px -2px rgba(var(--accent-rgb),0.45), inset 0 1px 1px rgba(255,255,255,0.4)' }}
         >
           <Trophy className="h-4 w-4" />
         </div>

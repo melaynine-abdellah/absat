@@ -56,7 +56,7 @@ type StatusGroupDef = {
 }
 const STATUS_GROUPS: StatusGroupDef[] = [
   { status: 'published',      dotClass: 'bg-[var(--success)]',    labelKey: 'pub_status_published' },
-  { status: 'pending_review', dotClass: 'bg-amber-400',            labelKey: 'pub_status_pending'   },
+  { status: 'pending_review', dotClass: 'bg-[var(--accent)]',            labelKey: 'pub_status_pending'   },
   { status: 'draft',          dotClass: 'bg-[var(--text-muted)]', labelKey: 'pub_status_draft'     },
 ]
 

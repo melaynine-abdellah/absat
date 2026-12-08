@@ -10,12 +10,12 @@ import {
   Eye, SlidersHorizontal, LayoutGrid, List as ListIcon, ArrowUpDown,
   Trash2, StickyNote, MessageSquare, AlertTriangle,
 } from 'lucide-react'
-import { Sidebar } from '@/components/layout/Sidebar'
+import { AppShell } from '@/components/layout/AppShell'
 import { TopBar } from '@/components/layout/TopBar'
 import { Button } from '@/components/ui/button'
 import { TemplateThumbnail } from '@/components/workspace/TemplateThumbnail'
 import { templatesApi } from '@/lib/api'
-import { useTranslation } from '@/lib/i18n'
+import { useTranslation, type DictKey } from '@/lib/i18n'
 import { formatRelative, cn } from '@/lib/utils'
 
 interface TemplateUser {
@@ -47,42 +47,43 @@ interface Template {
 }
 
 const STATUS_CONFIG = {
-  draft:          { label: 'Brouillon',     color: 'text-[var(--text-muted)]',  bg: 'bg-[var(--bg-4)]',      icon: Clock       },
-  pending_review: { label: 'En attente',    color: 'text-orange-400',            bg: 'bg-orange-400/10',      icon: Clock       },
-  published:      { label: 'Publié',        color: 'text-green-400',             bg: 'bg-green-400/10',       icon: CheckCircle2 },
-  archived:       { label: 'Archivé',       color: 'text-[var(--text-muted)]',  bg: 'bg-[var(--bg-4)]',      icon: Archive     },
+  draft:          { label: 'adm_status_draft' as DictKey, color: 'text-[var(--text-muted)]',  bg: 'bg-[var(--bg-4)]',      icon: Clock       },
+  pending_review: { label: 'adm_tmpl_pending_lbl' as DictKey, color: 'text-[var(--accent)]', bg: 'bg-[var(--accent-dim)]',      icon: Clock       },
+  published:      { label: 'adm_status_published' as DictKey, color: 'text-[var(--text-primary)]',             bg: 'bg-[rgba(var(--fg-rgb),0.07)]',       icon: CheckCircle2 },
+  archived:       { label: 'adm_status_archived' as DictKey, color: 'text-[var(--text-muted)]',  bg: 'bg-[var(--bg-4)]',      icon: Archive     },
 }
 
 const TYPE_CONFIG = {
-  news_image:  { label: 'Image actualité', color: 'text-blue-400',   bg: 'bg-blue-400/10'   },
-  social_post: { label: 'Post social',     color: 'text-purple-400', bg: 'bg-purple-400/10' },
-  video:       { label: 'Vidéo',           color: 'text-pink-400',   bg: 'bg-pink-400/10'   },
+  news_image:  { label: 'adm_tmpl_type_news' as DictKey, color: 'text-[var(--text-secondary)]',   bg: 'bg-[rgba(var(--fg-rgb),0.07)]'   },
+  social_post: { label: 'adm_tmpl_type_social' as DictKey, color: 'text-[var(--text-secondary)]', bg: 'bg-[rgba(var(--fg-rgb),0.07)]' },
+  video:       { label: 'adm_tmpl_type_video' as DictKey, color: 'text-[var(--text-secondary)]',   bg: 'bg-[rgba(var(--fg-rgb),0.07)]'   },
 }
 
 const STATUS_OPTIONS = [
-  { value: '',               label: 'Tous les statuts' },
-  { value: 'draft',          label: 'Brouillon'        },
-  { value: 'pending_review', label: 'En attente'       },
-  { value: 'published',      label: 'Publié'           },
-  { value: 'archived',       label: 'Archivé'          },
+  { value: '',               label: 'adm_tmpl_all_status' as DictKey },
+  { value: 'draft',          label: 'adm_status_draft' as DictKey },
+  { value: 'pending_review', label: 'adm_tmpl_pending_lbl' as DictKey },
+  { value: 'published',      label: 'adm_status_published' as DictKey },
+  { value: 'archived',       label: 'adm_status_archived' as DictKey },
 ]
 
 const TYPE_OPTIONS = [
-  { value: '',            label: 'Tous les types'  },
-  { value: 'news_image',  label: 'Image actualité' },
-  { value: 'social_post', label: 'Post social'     },
-  { value: 'video',       label: 'Vidéo'           },
+  { value: '',            label: 'adm_tmpl_all_types' as DictKey },
+  { value: 'news_image',  label: 'adm_tmpl_type_news' as DictKey },
+  { value: 'social_post', label: 'adm_tmpl_type_social' as DictKey },
+  { value: 'video',       label: 'adm_tmpl_type_video' as DictKey },
 ]
 
 function Select({
   value, onChange, options,
-}: { value: string; onChange: (v: string) => void; options: { value: string; label: string }[] }) {
+}: { value: string; onChange: (v: string) => void; options: { value: string; label: DictKey }[] }) {
+  const { t } = useTranslation()
   return (
     <div className="relative">
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="appearance-none pl-3 pr-8 py-2 rounded-xl text-sm font-light transition-colors cursor-pointer"
+        className="appearance-none ps-3 pe-8 py-2 rounded-xl text-sm font-light transition-colors cursor-pointer"
         style={{
           background:   'rgba(var(--fg-rgb),0.04)',
           border:       '1px solid rgba(var(--fg-rgb),0.08)',
@@ -92,31 +93,33 @@ function Select({
       >
         {options.map((o) => (
           <option key={o.value} value={o.value} style={{ background: 'var(--bg-2)' }}>
-            {o.label}
+            {t(o.label)}
           </option>
         ))}
       </select>
-      <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-40" />
+      <ChevronDown className="pointer-events-none absolute end-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 opacity-40" />
     </div>
   )
 }
 
 function StatusBadge({ status }: { status: Template['status'] }) {
+  const { t } = useTranslation()
   const cfg = STATUS_CONFIG[status] ?? STATUS_CONFIG.draft
   const Icon = cfg.icon
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${cfg.color} ${cfg.bg}`}>
       <Icon className="h-3 w-3" />
-      {cfg.label}
+      {t(cfg.label)}
     </span>
   )
 }
 
 function TypeBadge({ type }: { type: Template['template_type'] }) {
+  const { t } = useTranslation()
   const cfg = TYPE_CONFIG[type] ?? TYPE_CONFIG.news_image
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${cfg.color} ${cfg.bg}`}>
-      {cfg.label}
+      {t(cfg.label)}
     </span>
   )
 }
@@ -250,45 +253,36 @@ export default function AdminTemplatesPage() {
   }
 
   return (
-    <div className="flex flex-col min-h-screen rail-offset" style={{ background: 'var(--bg-1)' }}>
-      <Sidebar />
-      <TopBar />
-
-      <main className="flex-1 px-8 pb-12 max-w-[1400px] mx-auto w-full">
-
-        {/* ── Header ─────────────────────────────────────────────────── */}
-        <div className="flex items-end justify-between mb-10 mt-6">
-          <div>
-            <span className="eyebrow mb-3">{t('nav_tmpl_mgmt')}</span>
-            <h1 className="text-3xl font-black text-[var(--text-primary)] tracking-tight">
-              {t('adm_tmpl_title')}
-            </h1>
-            <p className="text-sm text-[var(--text-muted)] mt-1.5">{t('adm_tmpl_subtitle')}</p>
-          </div>
-          <Button
-            variant="ghost"
-            onClick={load}
-            className="flex items-center gap-2 text-sm"
-          >
+    <AppShell>
+      <TopBar
+        title={t('adm_tmpl_title')}
+        subtitle={t('adm_tmpl_subtitle')}
+        showSearch={false}
+        actions={
+          <Button variant="ghost" size="sm" onClick={load} className="flex items-center gap-2">
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
             {t('adm_refresh')}
           </Button>
-        </div>
+        }
+      />
+
+      <main className="flex-1 overflow-y-auto scroll-thin">
+        <div className="px-6 py-5 max-w-7xl mx-auto w-full">
 
         {/* ── Stats strip ────────────────────────────────────────────── */}
         <div className="grid grid-cols-4 gap-4 mb-8">
           {[
-            { label: 'Total',    value: counts.total,     color: 'text-[var(--text-primary)]', bg: 'bg-[var(--bg-3)]'   },
-            { label: 'Publiés',  value: counts.published, color: 'text-green-400',              bg: 'bg-green-400/08'    },
-            { label: 'En attente',value: counts.pending,  color: 'text-orange-400',             bg: 'bg-orange-400/08'   },
-            { label: 'Brouillons',value: counts.draft,    color: 'text-[var(--text-muted)]',    bg: 'bg-[var(--bg-3)]'  },
+            { label: 'adm_storage_total' as DictKey, value: counts.total,     color: 'text-[var(--text-primary)]', bg: 'bg-[var(--bg-3)]'   },
+            { label: 'adm_status_published' as DictKey, value: counts.published, color: 'text-[var(--text-primary)]',              bg: 'bg-[rgba(var(--fg-rgb),0.07)]'    },
+            { label: 'adm_tmpl_pending_lbl' as DictKey, value: counts.pending, color: 'text-[var(--accent)]', bg: 'bg-[var(--accent-dim)]' },
+            { label: 'adm_status_draft' as DictKey, value: counts.draft,    color: 'text-[var(--text-muted)]',    bg: 'bg-[var(--bg-3)]'  },
           ].map((s) => (
             <div
               key={s.label}
               className={`rounded-2xl px-5 py-4 ${s.bg}`}
               style={{ border: '1px solid rgba(var(--fg-rgb),0.05)' }}
             >
-              <p className="text-xs text-[var(--text-muted)] mb-1">{s.label}</p>
+              <p className="text-xs text-[var(--text-muted)] mb-1">{t(s.label)}</p>
               <p className={`text-2xl font-bold ${s.color}`}>{s.value}</p>
             </div>
           ))}
@@ -330,9 +324,9 @@ export default function AdminTemplatesPage() {
                 value={sortBy}
                 onChange={(v) => setSortBy(v as 'recent' | 'used' | 'name')}
                 options={[
-                  { value: 'recent', label: t('adm_tmpl_sort_recent') },
-                  { value: 'used',   label: t('adm_tmpl_sort_used')   },
-                  { value: 'name',   label: t('adm_tmpl_sort_name')   },
+                  { value: 'recent', label: 'adm_tmpl_sort_recent' as DictKey },
+                  { value: 'used',   label: 'adm_tmpl_sort_used' as DictKey   },
+                  { value: 'name',   label: 'adm_tmpl_sort_name' as DictKey   },
                 ]}
               />
             </div>
@@ -388,10 +382,10 @@ export default function AdminTemplatesPage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.22, delay: idx * 0.02 }}
-                    className="template-card group flex flex-col"
+                    className="template-card tpl-card group flex flex-col"
                   >
                     {/* Preview */}
-                    <div className="relative overflow-hidden" style={{ height: 150 }}>
+                    <div className="tpl-gray relative overflow-hidden" style={{ height: 150 }}>
                       {tmpl.thumbnail ? (
                         <img src={tmpl.thumbnail} alt={tmpl.title} className="w-full h-full object-cover" />
                       ) : tmpl.template_data?.canvas?.width && tmpl.template_data?.elements?.length ? (
@@ -410,7 +404,7 @@ export default function AdminTemplatesPage() {
                       {/* Top-left: note indicator + quick actions (hover) */}
                       <div className="absolute top-2.5 left-2.5 z-30 flex items-center gap-1.5">
                         {tmpl.review_note && (
-                          <span title={tmpl.review_note} className="flex items-center justify-center h-6 w-6 rounded-lg bg-amber-500/90 text-white shadow-sm">
+                          <span title={tmpl.review_note} className="flex items-center justify-center h-6 w-6 rounded-lg bg-[var(--accent-dim)] text-white shadow-sm">
                             <MessageSquare className="h-3 w-3" />
                           </span>
                         )}
@@ -439,7 +433,7 @@ export default function AdminTemplatesPage() {
                               <XCircle className="h-3.5 w-3.5" />{t('adm_reject')}
                             </Button>
                             <Button variant="ghost" loading={isActioning} onClick={() => handleAction(tmpl.id, 'approve')}
-                              className="h-8 px-3 text-xs text-green-300 hover:text-green-200 bg-green-500/20 hover:bg-green-500/30">
+                              className="h-8 px-3 text-xs text-[var(--text-primary)] hover:text-[var(--text-primary)] bg-[rgba(var(--fg-rgb),0.07)] hover:bg-[rgba(var(--fg-rgb),0.07)]">
                               <CheckCircle2 className="h-3.5 w-3.5" />{t('adm_approve')}
                             </Button>
                           </div>
@@ -464,7 +458,7 @@ export default function AdminTemplatesPage() {
                           {tmpl.title}
                         </h3>
                         <span className={cn('shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium', typeCfg.color, typeCfg.bg)}>
-                          {typeCfg.label}
+                          {t(typeCfg.label)}
                         </span>
                       </div>
 
@@ -596,7 +590,7 @@ export default function AdminTemplatesPage() {
                               variant="ghost"
                               loading={isActioning}
                               onClick={() => handleAction(tmpl.id, 'approve')}
-                              className="h-8 px-3 text-xs text-green-400 hover:text-green-300 hover:bg-green-400/10"
+                              className="h-8 px-3 text-xs text-[var(--text-primary)] hover:text-[var(--text-primary)] hover:bg-[rgba(var(--fg-rgb),0.07)]"
                             >
                               <CheckCircle2 className="h-3.5 w-3.5" />
                               {t('adm_approve')}
@@ -617,7 +611,7 @@ export default function AdminTemplatesPage() {
                           variant="ghost"
                           onClick={() => openNote(tmpl)}
                           title={t('adm_tmpl_note')}
-                          className={cn('h-8 w-8 p-0 text-xs', tmpl.review_note && 'text-amber-400')}
+                          className={cn('h-8 w-8 p-0 text-xs', tmpl.review_note && 'text-[var(--accent)]')}
                         >
                           <StickyNote className="h-3.5 w-3.5" />
                         </Button>
@@ -700,6 +694,7 @@ export default function AdminTemplatesPage() {
             </AnimatePresence>
           </div>
         )}
+        </div>
       </main>
 
       {/* ── Delete confirmation ─────────────────────────────────────── */}
@@ -751,7 +746,7 @@ export default function AdminTemplatesPage() {
               className="w-full max-w-md rounded-2xl bg-[var(--bg-2)] border border-[var(--border-default)] shadow-elevated p-6"
             >
               <div className="flex items-center gap-3 mb-1">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-amber-500/10 text-amber-400 ring-1 ring-amber-500/20 shrink-0">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[var(--accent-dim)] text-[var(--accent)] ring-1 ring-[rgba(var(--accent-rgb),0.3)] shrink-0">
                   <StickyNote className="h-5 w-5" />
                 </div>
                 <div>
@@ -781,6 +776,6 @@ export default function AdminTemplatesPage() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </AppShell>
   )
 }

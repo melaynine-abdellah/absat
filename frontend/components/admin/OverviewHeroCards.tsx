@@ -39,7 +39,9 @@ function Card({ card, index }: { card: HeroCard; index: number }) {
   const { t } = useTranslation()
   const countRef = useCountUp(card.value, 900)
   const Icon = card.icon
-  const isBrand = card.tone === 'brand'
+  // Noir: no filled cards; the lead card is marked by an accent top edge instead.
+  const isBrand = false
+  const lead = card.tone === 'brand'
   const TrendIcon = card.trend >= 0 ? TrendingUp : TrendingDown
 
   return (
@@ -51,7 +53,7 @@ function Card({ card, index }: { card: HeroCard; index: number }) {
       style={
         isBrand
           ? { background: 'var(--gradient-brand)', boxShadow: 'var(--shadow-accent)' }
-          : { background: 'var(--bg-2)', border: '1px solid var(--border-default)' }
+          : { background: 'var(--bg-2)', border: '1px solid var(--border-default)', borderTop: lead ? '2px solid var(--accent)' : undefined }
       }
     >
       {isBrand && (
@@ -71,7 +73,7 @@ function Card({ card, index }: { card: HeroCard; index: number }) {
             isBrand
               ? 'bg-white/20 text-white'
               : card.trend >= 0
-                ? 'text-emerald-400 bg-emerald-500/10'
+                ? 'text-[var(--text-primary)] bg-[rgba(var(--fg-rgb),0.07)]'
                 : 'text-red-400 bg-red-500/10'
           }`}
         >

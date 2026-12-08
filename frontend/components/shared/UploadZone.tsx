@@ -28,8 +28,8 @@ function formatBytes(bytes: number) {
 
 function FileIcon({ type }: { type: string }) {
   if (type.startsWith('image/')) return <FileImage className="h-4 w-4 text-[var(--accent)]" />
-  if (type.startsWith('video/')) return <FileVideo className="h-4 w-4 text-blue-400" />
-  if (type.startsWith('audio/')) return <FileAudio className="h-4 w-4 text-purple-400" />
+  if (type.startsWith('video/')) return <FileVideo className="h-4 w-4 text-[var(--text-secondary)]" />
+  if (type.startsWith('audio/')) return <FileAudio className="h-4 w-4 text-[var(--text-secondary)]" />
   return <FileImage className="h-4 w-4 text-[var(--text-muted)]" />
 }
 

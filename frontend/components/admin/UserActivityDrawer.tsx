@@ -54,18 +54,18 @@ const ACTION_ICON: Record<string, React.ElementType> = {
 }
 
 const ACTION_COLOR: Record<string, string> = {
-  login:               'text-green-400',
+  login:               'text-[var(--text-primary)]',
   logout:              'text-[var(--text-muted)]',
-  template_create:     'text-blue-400',
-  template_update:     'text-blue-300',
-  asset_upload:        'text-purple-400',
-  project_create:      'text-yellow-400',
-  project_update:      'text-yellow-300',
-  transcription_start: 'text-pink-400',
-  translation_start:   'text-cyan-400',
+  template_create:     'text-[var(--text-secondary)]',
+  template_update:     'text-[var(--text-secondary)]',
+  asset_upload:        'text-[var(--text-secondary)]',
+  project_create:      'text-[var(--accent)]',
+  project_update:      'text-[var(--accent)]',
+  transcription_start: 'text-[var(--text-secondary)]',
+  translation_start:   'text-[var(--text-secondary)]',
   video_export:        'text-orange-400',
-  user_create:         'text-green-400',
-  user_update:         'text-green-300',
+  user_create:         'text-[var(--text-primary)]',
+  user_update:         'text-[var(--text-primary)]',
   editorial_suggest:   'text-[var(--accent)]',
   editorial_chat:      'text-[var(--accent)]',
 }

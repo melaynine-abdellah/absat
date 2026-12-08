@@ -139,6 +139,9 @@ const fr = {
   ws_empty_editor:   "Demandez à un designer de créer des modèles.",
   ws_empty_cat:      "Aucun modèle dans cette catégorie",
   ws_create:         "Créer un modèle",
+  tcw_ph_name:       "ex. Flash info — version 3",
+  tcw_ph_desc:       "Usage, type de contenu ou format…",
+  tcw_ph_tags:       "urgent, arabe, 16:9",
   // Projects
   proj_title:        "Mes projets",
   proj_sub_one:      "1 production",
@@ -263,6 +266,8 @@ const fr = {
   tr_lang_ar:        "Arabe",
   tr_lang_en:        "Anglais",
   tr_lang_fr:        "Français",
+  tr_lang_es:        "Espagnol",
+  tr_lang_de:        "Allemand",
   tr_recent_hist:    "Transcriptions récentes",
   // Translation
   tl_title:       "Traduction",
@@ -1223,6 +1228,9 @@ const ar: Record<DictKey, string> = {
   ws_empty_editor:   "اطلب من مصمم إنشاء قوالب.",
   ws_empty_cat:      "لا توجد قوالب في هذه الفئة",
   ws_create:         "إنشاء قالب",
+  tcw_ph_name:       "مثال: خبر عاجل — الإصدار 3",
+  tcw_ph_desc:       "الاستخدام أو نوع المحتوى أو الصيغة…",
+  tcw_ph_tags:       "عاجل، عربي، 16:9",
   // Projects
   proj_title:        "مشاريعي",
   proj_sub_one:      "إنتاج واحد",
@@ -1347,6 +1355,8 @@ const ar: Record<DictKey, string> = {
   tr_lang_ar:        "عربي",
   tr_lang_en:        "إنجليزي",
   tr_lang_fr:        "فرنسي",
+  tr_lang_es:        "إسباني",
+  tr_lang_de:        "ألماني",
   tr_recent_hist:    "نصوص صوتية حديثة",
   // Translation
   tl_title:       "الترجمة",

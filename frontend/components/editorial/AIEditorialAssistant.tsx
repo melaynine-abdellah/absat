@@ -132,8 +132,8 @@ const CMD_MAP: Record<string, Exclude<Command, null>> = {
 }
 
 const FAMILY_COLOR: Record<string, string> = {
-  deepseek: 'text-blue-400', mistral: 'text-purple-400',
-  llama:    'text-orange-400', gemma: 'text-green-400', qwen: 'text-cyan-400',
+  deepseek: 'text-[var(--text-secondary)]', mistral: 'text-[var(--text-secondary)]',
+  llama:    'text-orange-400', gemma: 'text-[var(--text-primary)]', qwen: 'text-[var(--text-secondary)]',
 }
 
 const MAX_COMPARE = 6

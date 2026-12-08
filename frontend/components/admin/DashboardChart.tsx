@@ -17,9 +17,9 @@ interface DonutChartProps {
 }
 
 const GOLD     = '#156D9E'
-const BLUE     = '#3B82F6'
-const PURPLE   = '#A855F7'
-const EMERALD  = '#10B981'
+const BLUE     = 'var(--text-secondary)'
+const PURPLE   = 'var(--text-muted)'
+const EMERALD  = 'var(--text-primary)'
 const DONUT_COLORS = [GOLD, BLUE, PURPLE, EMERALD]
 
 const tooltipStyle = {

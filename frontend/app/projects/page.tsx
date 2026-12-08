@@ -11,6 +11,7 @@ import { TopBar } from '@/components/layout/TopBar'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { ProjectWizard } from '@/components/workspace/ProjectWizard'
 import { projectsApi } from '@/lib/api'
 import { formatRelative } from '@/lib/utils'
 import { useTranslation } from '@/lib/i18n'
@@ -78,6 +79,7 @@ export default function ProjectsPage() {
   const [loading,  setLoading]  = useState(true)
   const [filter,   setFilter]   = useState<string>('all')
   const [search,   setSearch]   = useState('')
+  const [wizardOpen, setWizardOpen] = useState(false)
 
   useEffect(() => {
     projectsApi.list()
@@ -108,7 +110,7 @@ export default function ProjectsPage() {
         subtitle={projects.length === 1 ? t('proj_sub_one') : t('proj_sub_many', { n: projects.length })}
         showSearch={false}
         actions={
-          <Button variant="accent" size="sm">
+          <Button variant="accent" size="sm" onClick={() => setWizardOpen(true)}>
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {t('new_project')}
           </Button>
@@ -259,6 +261,7 @@ export default function ProjectsPage() {
           )}
         </div>
       </main>
+      <ProjectWizard open={wizardOpen} onClose={() => setWizardOpen(false)} />
     </AppShell>
   )
 }

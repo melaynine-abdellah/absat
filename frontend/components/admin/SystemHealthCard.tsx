@@ -23,9 +23,9 @@ const TYPE_ICON: Record<string, React.ElementType> = {
 const STATUS_ORDER = ['pending', 'processing', 'completed', 'failed'] as const
 
 const STATUS_BAR_COLOR: Record<string, string> = {
-  pending: 'bg-amber-400',
-  processing: 'bg-blue-400',
-  completed: 'bg-emerald-400',
+  pending: 'bg-[var(--accent)]',
+  processing: 'bg-[var(--text-secondary)]',
+  completed: 'bg-[var(--text-primary)]',
   failed: 'bg-red-400',
 }
 
@@ -60,9 +60,9 @@ export function SystemHealthCard() {
           <Badge variant={health.database_ok ? 'green' : 'red'} className="ms-auto text-[10px] gap-1.5">
             <span className="relative flex h-1.5 w-1.5">
               {health.database_ok && (
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--text-primary)] opacity-75" />
               )}
-              <span className={cn('relative inline-flex h-1.5 w-1.5 rounded-full', health.database_ok ? 'bg-emerald-400' : 'bg-red-400')} />
+              <span className={cn('relative inline-flex h-1.5 w-1.5 rounded-full', health.database_ok ? 'bg-[var(--text-primary)]' : 'bg-red-400')} />
             </span>
             {health.database_ok ? t('adm_health_db_ok') : t('adm_health_db_down')}
           </Badge>

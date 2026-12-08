@@ -59,8 +59,8 @@ export function ProjectWizard({ open, onClose }: ProjectWizardProps) {
     accent:      string
   }> = [
     { type: 'news_image',  label: t('wiz_t_news'),   description: t('wiz_t_news_d'),   icon: ImageIcon, badge: 'gold',   accent: 'var(--accent)' },
-    { type: 'social_post', label: t('wiz_t_social'),  description: t('wiz_t_social_d'), icon: Share2,    badge: 'blue',   accent: '#3B82F6' },
-    { type: 'video',       label: t('nav_video'),     description: t('wiz_t_video_d'),  icon: Video,     badge: 'purple', accent: '#A855F7' },
+    { type: 'social_post', label: t('wiz_t_social'),  description: t('wiz_t_social_d'), icon: Share2,    badge: 'blue',   accent: 'var(--text-secondary)' },
+    { type: 'video',       label: t('nav_video'),     description: t('wiz_t_video_d'),  icon: Video,     badge: 'purple', accent: 'var(--text-muted)' },
   ]
 
   const [step,       setStep]       = useState(0)

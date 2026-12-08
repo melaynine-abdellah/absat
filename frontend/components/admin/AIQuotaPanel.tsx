@@ -26,8 +26,8 @@ const USED_KEYS = {
 } as const
 
 const FIELD_META: Record<typeof FIELDS[number], { icon: React.ElementType; color: string }> = {
-  transcription_daily_limit: { icon: Mic,       color: 'text-pink-400' },
-  translation_daily_limit:   { icon: Languages, color: 'text-cyan-400' },
+  transcription_daily_limit: { icon: Mic,       color: 'text-[var(--text-secondary)]' },
+  translation_daily_limit:   { icon: Languages, color: 'text-[var(--text-secondary)]' },
   editorial_daily_limit:     { icon: Sparkles,  color: 'text-[var(--accent)]' },
 }
 
